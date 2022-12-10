@@ -92,7 +92,7 @@ export default function TopArtist() {
                         <div className="badge">
                           <img src={`img/icons/Badge.svg`} alt="icons" />
                         </div>
-                        <Link to="profile">
+                        <Link to="wallet">
                           <img
                             src={`img/avatars/avatar_${val.img}.png`}
                             alt="Avatar"
@@ -101,7 +101,7 @@ export default function TopArtist() {
                         </Link>
                       </div>
                       <div>
-                        <Link to="profile">
+                        <Link to="wallet">
                           <p className="avatars_name color_black">
                             @{val.name}...
                           </p>

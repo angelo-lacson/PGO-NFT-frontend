@@ -1,5 +1,5 @@
-import React, {useRef} from 'react';
-import {Link} from 'react-router-dom';
+import React, { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 const CardItems = [
@@ -142,7 +142,7 @@ function CardsCrerators() {
                           <button className="popup_btn">
                             <p
                               className="color_text txt_sm view_history"
-                              style={{width: 'auto'}}>
+                              style={{ width: 'auto' }}>
                               View History
                             </p>
                           </button>
@@ -191,8 +191,7 @@ function CardsCrerators() {
                                         </span>
                                         by
                                         <Link
-                                          className="color_black txt
-						_bold"
+                                          className="color_black txt _bold"
                                           to="profile">
                                           ayoub
                                         </Link>
@@ -228,8 +227,7 @@ function CardsCrerators() {
                                         </span>
                                         by
                                         <Link
-                                          className="color_black txt
-						_bold"
+                                          className="color_black txt _bold"
                                           to="profile">
                                           monir
                                         </Link>
@@ -343,8 +341,7 @@ function CardsCrerators() {
                                         <p className="text-center">
                                           your bid
                                           <span
-                                            className="color_text txt
-      _bold">
+                                            className="color_text txt _bold">
                                             (16ETH)
                                           </span>
                                           has been listing to our database

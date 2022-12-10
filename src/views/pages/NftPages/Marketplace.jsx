@@ -5,11 +5,11 @@ import SiteFooter from '../../../components/footer/SiteFooter';
 import SiteHeader from '../../../components/header/SiteHeader';
 import useDocumentTitle from '../../../components/useDocumentTitle';
 
-const Marketplace = () => {
+const Marketplace = (props) => {
   useDocumentTitle(' Marketplace');
   return (
     <div>
-      <SiteHeader />
+      <SiteHeader {...props} />
       <HeroMarketplace />
       <div className="d-flex justify-content-center">
         <MenuCategoriesMarket />

@@ -4,11 +4,11 @@ import SiteFooter from '../../../components/footer/SiteFooter';
 import SiteHeader from '../../../components/header/SiteHeader';
 import useDocumentTitle from '../../../components/useDocumentTitle';
 
-const Upload = () => {
+const Upload = (props) => {
   useDocumentTitle(' Upload');
   return (
     <div>
-      <SiteHeader />
+      <SiteHeader {...props} />
       <div className="hero__upload">
         <div className="container">
           <div className="space-y-20">

@@ -6,11 +6,11 @@ import SiteHeader from '../../components/header/SiteHeader';
 import TopNFTList from '../../components/creators/TopNFTList';
 import useDocumentTitle from '../../components/useDocumentTitle';
 
-const Home = () => {
+const Home = (props) => {
   useDocumentTitle(' Home');
   return (
     <div>
-      <SiteHeader />
+      <SiteHeader {...props} />
       <Hero1 />
       <TopNFTList />
       <Logos />

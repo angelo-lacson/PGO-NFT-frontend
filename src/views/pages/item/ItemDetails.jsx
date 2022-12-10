@@ -26,7 +26,7 @@ const renderer = ({hours, minutes, seconds, completed}) => {
     );
   }
 };
-const ItemDetails = () => {
+const ItemDetails = (props) => {
   const ref = useRef();
   const closeTooltip = () => ref.current.close();
   const [isShare, setShare] = useState(false);
@@ -43,7 +43,7 @@ const ItemDetails = () => {
   useDocumentTitle('Item Details');
   return (
     <div>
-      <SiteHeader />
+      <SiteHeader {...props} />
       <div className="container">
         <Link to="/" className="btn btn-white btn-sm my-40">
           Back to home

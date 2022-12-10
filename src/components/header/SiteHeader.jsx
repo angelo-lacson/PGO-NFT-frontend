@@ -1,7 +1,8 @@
 import {Link} from 'react-router-dom';
-import MobileMenu from './Menu/MobileMenu';
 import React from 'react';
 import { useState } from 'react';
+import MetamaskButton from './MetamaskButton';
+import SiteMobileMenu from './Menu/SiteMobileMenu';
 
 const PagesMenu = [
     {
@@ -18,7 +19,7 @@ const PagesMenu = [
     },
 ];
 
-const SiteHeader = () => {
+const SiteHeader = (props) => {
   const [isActive, setActive] = useState(false);
   const toggleClass = () => {
     setActive(!isActive);
@@ -60,14 +61,11 @@ const SiteHeader = () => {
               </Link>
             </div> */}
             <div className="header__btns">
-              <Link className="btn btn-grad btn-sm" to="connect-wallet">
-                <i className="ri-wallet-3-line" />
-                Connect wallet
-              </Link>
+              <MetamaskButton {...props} />
             </div>
             <div className="header__burger js-header-burger" onClick={toggleClass}/>
             <div className={` header__mobile js-header-mobile  ${isActive ? 'visible': null} `}>
-            <MobileMenu />
+            <SiteMobileMenu {...props} />
             </div>
           </div>
         </div>

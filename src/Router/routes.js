@@ -34,45 +34,45 @@ import UpcomingProjects from "../views/pages/NftPages/UpcomingProjects"
 import Upload from "../views/pages/item/Upload"
 import UploadType from "../views/pages/item/UploadType"
 
-const Routes = () => {
+const Routes = (props) => {
     return (
         <>
             <Router>
                 <Switch>
-                    <Route exact path="/" component={Home} />
-                    <Route exact path="/preview" component={Preview} />
-                    <Route path="/home-1" component={Home1} />
-                    <Route path="/home-2" component={Home2} />
-                    <Route path="/home-3" component={Home3} />
+                    <Route exact path="/" render={() => <Home {...props} />} />
+                    <Route exact path="/preview" render={() => <Preview {...props} />} />
+                    <Route path="/home-1" render={() => <Home1 {...props} />} />
+                    <Route path="/home-2" render={() => <Home2 {...props} />} />
+                    <Route path="/home-3" render={() => <Home3 {...props} />} />
                     {/* inner pages */}
-                    <Route path="/connect-wallet" component={ConnectWalllet} />
-                    <Route path="/login" component={Login} />
-                    <Route path="/profile" component={Profile} />
-                    <Route path="/wallet" component={Profile} />
-                    <Route path="/edit-profile" component={EditProfile} />
-                    <Route path="/register" component={Register} />
-                    <Route path="/blog" component={Blog} />
-                    <Route path="/article" component={Article} />
-                    <Route path="/item-details" component={ItemDetails} />
-                    <Route path="/upload" component={Upload} />
-                    <Route path="/upload-type" component={UploadType} />
-                    <Route path="/collections" component={Collections} />
-                    <Route path="/creators" component={Creators} />
-                    <Route path="/live-auctions" component={LiveAuctions} />
-                    <Route path="/marketplace" component={Marketplace} />
-                    <Route path="/ranking" component={Ranking} />
-                    <Route path="/upcoming-projects" component={UpcomingProjects} />
-                    <Route path="/activity" component={Activity} />
-                    <Route path="/newsletter" component={Newsletter} />
-                    <Route path="/chat" component={Chat} />
-                    <Route path="/submit-request" component={SubmitRequest} />
-                    <Route path="/no-results" component={NoResults} />
-                    <Route path="/faq" component={Faq} />
-                    <Route path="/privacy-policy" component={PrivacyPolicy} />
-                    <Route path="/forum" component={Forum} />
-                    <Route path="/post-details" component={PostDetails} />
-                    <Route path="/contact" component={Contact} />
-                    <Route component={NotFound} />
+                    <Route path="/connect-wallet" render={() => <ConnectWalllet {...props} />} />
+                    <Route path="/login" render={() => <Login {...props} />} />
+                    <Route path="/profile" render={() => <Profile {...props} />} />
+                    <Route path="/wallet" render={() => <Profile {...props} />} />
+                    <Route path="/edit-profile" render={() => <EditProfile {...props} />} />
+                    <Route path="/register" render={() => <Register {...props} />} />
+                    <Route path="/blog" render={() => <Blog {...props} />} />
+                    <Route path="/article" render={() => <Article {...props} />} />
+                    <Route path="/item-details" render={() => <ItemDetails {...props} />} />
+                    <Route path="/upload" render={() => <Upload {...props} />} />
+                    <Route path="/upload-type" render={() => <UploadType {...props} />} />
+                    <Route path="/collections" render={() => <Collections {...props} />} />
+                    <Route path="/creators" render={() => <Creators {...props} />} />
+                    <Route path="/live-auctions" render={() => <LiveAuctions {...props} />} />
+                    <Route path="/marketplace" render={() => <Marketplace {...props} />} />
+                    <Route path="/ranking" render={() => <Ranking {...props} />} />
+                    <Route path="/upcoming-projects" render={() => <UpcomingProjects {...props} />} />
+                    <Route path="/activity" render={() => <Activity {...props} />} />
+                    <Route path="/newsletter" render={() => <Newsletter {...props} />} />
+                    <Route path="/chat" render={() => <Chat {...props} />} />
+                    <Route path="/submit-request" render={() => <SubmitRequest {...props} />} />
+                    <Route path="/no-results" render={() => <NoResults {...props} />} />
+                    <Route path="/faq" render={() => <Faq {...props} />} />
+                    <Route path="/privacy-policy" render={() => <PrivacyPolicy {...props} />} />
+                    <Route path="/forum" render={() => <Forum {...props} />} />
+                    <Route path="/post-details" render={() => <PostDetails {...props} />} />
+                    <Route path="/contact" render={() => <Contact {...props} />} />
+                    <Route render={() => <NotFound {...props} />} />
 
                 </Switch>
             </Router>
