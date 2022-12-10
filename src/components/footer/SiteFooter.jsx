@@ -42,6 +42,14 @@ function SiteFooter() {
               </div>
             </div>
             <div className="col-lg-2 col-6">
+              <h6 className="footer__title">Company</h6>
+              <ul className="footer__list">
+                {/* <li>
+                  <Link to="connect-wallet"> Connect wallet</Link>
+                </li> */}
+              </ul>
+            </div>
+            <div className="col-lg-2 col-6">
               <h6 className="footer__title">PGO-NFT</h6>
               <ul className="footer__list">
                 <li>
@@ -60,14 +68,7 @@ function SiteFooter() {
                 </li>
               </ul>
             </div>
-            <div className="col-lg-2 col-6">
-              <h6 className="footer__title">Company</h6>
-              <ul className="footer__list">
-                <li>
-                  <Link to="connect-wallet"> Connect wallet</Link>
-                </li>
-              </ul>
-            </div>
+            
           </div>
           <p className="copyright text-center">
             Copyright © 2021. Created with love by creabik.
