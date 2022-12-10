@@ -20,7 +20,7 @@ const Newsletter = () => {
             <div className="col-lg-6 left__side">
               <div className="content space-y-20">
                 <h1 className="hero__title">
-                  Sign up for The NFT, Raroin newsletter!
+                  Sign up for The NFT, PGO-NFT newsletter!
                 </h1>
                 <p className="hero__desc">
                   Sign up to receive our monthly newsletter, featuring updates

@@ -12,7 +12,7 @@ const Hero1 = () => {
                 Discover digital art and collect NFTs
               </h1>
               <p className="hero__text txt">
-                raroin is a shared liquidity NFT market smart contract which is
+                PGO-NFT is a ERC721 NFT for P2E games which is
                 used by multiple websites to provide the users the best possible
                 experience.
               </p>
@@ -22,9 +22,6 @@ const Hero1 = () => {
                 <Link className="btn btn-primary" to="marketplace">
                   View market
                 </Link>
-                <Link className="btn btn-white" to="upload-type">
-                  Upload your item
-                </Link>
               </div>
             </div>
           </div>
@@ -32,7 +29,7 @@ const Hero1 = () => {
             <img
               className="img-fluid w-full"
               id="img_js"
-              src="img/bg/in_hero1.png"
+              src="arts/images/0"
               alt="img"
             />
           </div>

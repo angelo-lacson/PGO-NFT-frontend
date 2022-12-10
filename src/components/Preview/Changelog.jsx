@@ -21,7 +21,7 @@ const Changelog = () => {
                     <span className="color_red">(BIG UPDATE) </span>
                   </p>
                   <div className="box change_log">
-                    <h6> Raroin Welcome page is now available</h6>
+                    <h6> Welcome PGO-NFT! </h6>
                     <span className="bage new">NEW</span>
                   </div>
                   <div className="box change_log">

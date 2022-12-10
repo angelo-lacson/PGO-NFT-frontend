@@ -14,7 +14,7 @@ function SiteFooter() {
                 </Link>
               </div>
               <p className="footer__text">
-                raroin is a shared liquidity NFT market smart contract
+                PGO-NFT is a ERC721 NFT for our own P2E games.
               </p>
               <div>
                 <ul className="footer__social space-x-10 mb-40">
@@ -42,7 +42,7 @@ function SiteFooter() {
               </div>
             </div>
             <div className="col-lg-2 col-6">
-              <h6 className="footer__title">Raroin</h6>
+              <h6 className="footer__title">PGO-NFT</h6>
               <ul className="footer__list">
                 <li>
                   <Link to="/"> Home</Link>

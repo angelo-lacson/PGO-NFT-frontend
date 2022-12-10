@@ -8,7 +8,7 @@ import PreviewFooter from '../components/footer/PreviewFooter';
 import Purshase from '../components/Preview/Purshase';
 import useDocumentTitle from '../components/useDocumentTitle';
 const Preview = () => {
-  useDocumentTitle(' Raroin - Preview page ');
+  useDocumentTitle(' PGO-NFT - Preview page ');
   return (
     <div>
       <Header />

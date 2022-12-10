@@ -84,7 +84,7 @@ const SidebarBlog = () => {
                 NFT
               </Link>
               <Link rel="nofollow" to="#">
-                Raroin
+                PGO-NFT
               </Link>
               <Link rel="nofollow" to="#">
                 btc

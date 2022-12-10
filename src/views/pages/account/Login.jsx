@@ -18,7 +18,7 @@ const Login = () => {
             <div className="col-lg-7" />
             <div className="col-lg-5">
               <div className="right_part space-y-20">
-                <h1 className="color_white"> Welcome to Raroin </h1>
+                <h1 className="color_white"> Welcome to PGO-NFT </h1>
                 <p className="color_white" style={{color: 'white !important'}}>
                   Don't have an account yet?
                   <Link to="register"> Register </Link>

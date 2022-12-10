@@ -211,7 +211,7 @@ const Chat = () => {
                           <div className="space-y-10">
                             <div className="box message_box">
                               <p>
-                                Raroin staff often requires a "transaction hash"
+                                PGO-NFT staff often requires a "transaction hash"
                                 from Etherscan or Polygonscan to troubleshoot
                                 support issues.
                                 <br />
