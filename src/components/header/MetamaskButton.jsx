@@ -5,7 +5,6 @@ import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 
 const MetamaskButton = (props) => {
-
     const ref = useRef();
     const closeTooltip = () => ref.current.close()
 
@@ -15,7 +14,6 @@ const MetamaskButton = (props) => {
     const [copied, setCopied] = useState(false);
 
     useEffect(() => {
-        console.log(props);
         setStatus(props.status);
         setAccount(props.account);
         setChainId(props.chainId);
@@ -30,6 +28,7 @@ const MetamaskButton = (props) => {
     };
 
     const renderMetamaskButton = () => {
+        
         switch (status) {
             case "initializing":
                 return (
@@ -91,14 +90,23 @@ const MetamaskButton = (props) => {
                     </div>
                 );
             case "connected":
+                if (props.networks && chainId !== props.networks[props.info.chain]) {
+                    return (
+                        <div className="btn btn-grad btn-sm" style={{ minWidth: 130 }} onClick={() => switchNetwork()}>
+                            <i className="ri-wallet-3-line" />
+                            <span>{"Wrong NetWork"}</span>
+                        </div>
+                    );
+                }
                 return (
-                    <div className="btn btn-grad btn-sm" onClick={() => copyToClipboard(account)} style={{minWidth: 130}}>
+                    <div className="btn btn-grad btn-sm" onClick={() => copyToClipboard(account)} style={{ minWidth: 130 }}>
                         <i className="ri-wallet-3-line" />
                         {copied && (
                             <span><i className="ri-check-line"></i>Copied</span>
                         )}
                         {!copied && (
-                            <span>{account.substring(0, 8) + "..."}</span>
+                            <span>{account.substring(0, 8) + "..."}
+                            </span>
                         )}
                     </div>
                 );
@@ -114,10 +122,25 @@ const MetamaskButton = (props) => {
         );
     }
 
-    const connectWalllet = () => {
+    const switchNetwork = async () => {
+        if (props.switchChain) {
+            try {
+                await props.switchChain(props.networks[props.info.chain]);
+            } catch (error) {
+                console.log(error);
+            }
+        }
+    };
+
+    const connectWalllet = async () => {
         if (status === "notConnected") {
-            if (props.connect) {
-                props.connect();
+            if (props.connect && props.switchChain) {
+                try {
+                    await props.switchChain(props.networks[props.info.chain]);
+                    props.connect();
+                } catch (error) {
+                    console.log(error);
+                }
             }
         }
     };

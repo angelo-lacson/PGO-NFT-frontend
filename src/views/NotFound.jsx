@@ -1,14 +1,16 @@
 import React from 'react';
 import {Link} from 'react-router-dom';
 import Footer from '../components/footer/Footer';
+import SiteFooter from '../components/footer/SiteFooter';
 import Header from '../components/header/Header';
+import SiteHeader from '../components/header/SiteHeader';
 import useDocumentTitle from '../components/useDocumentTitle';
 
-const NotFound = () => {
+const NotFound = (props) => {
   useDocumentTitle(' Page Not Found ');
   return (
     <div>
-      <Header />
+      <SiteHeader {...props} />
       <div className="not__found">
         <div className="container">
           <div className="row justify-content-center align-items-center pt-100">
@@ -48,7 +50,7 @@ const NotFound = () => {
           </div>
         </div>
       </div>
-      <Footer />
+      <SiteFooter {...props} />
     </div>
   );
 };
