@@ -20,7 +20,6 @@ const ItemDetails = (props) => {
   const [minted, setMinted] = useState(0);
 
   const nft = location.state.nft;
-  console.log(props.info.explorer + '/address/' + contract.address);
   useEffect(() => {
     if (props.status === "connected") {
       fetchSmartContract();
@@ -93,7 +92,7 @@ const ItemDetails = (props) => {
             <div className="col-lg-6">
               <img
                 className="item_img"
-                src={`arts/images/${nft.img}`}
+                src={`arts/images/${nft.index}`}
                 alt="ImgPreview"
               />
             </div>
@@ -292,7 +291,7 @@ const ItemDetails = (props) => {
                             Token ID
                           </div>
                           <div className="col-xl-6 col-lg-6 col-md-6 col-sm-6 mb-3 text-right">
-                            <Link to={{ pathname: 'https://' + props.info.net + '.opensea.io/assets/' + props.info.chain + '/' + contract.address + '/' + nft.index }} target="_blank">
+                            <Link to={{ pathname: props.info.explorer + '/address/' + contract.address }} target="_blank">
                               {nft?.index}
                             </Link>
                           </div>

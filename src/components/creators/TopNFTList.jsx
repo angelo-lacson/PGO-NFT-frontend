@@ -1,16 +1,99 @@
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 
-import {Link} from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import React from 'react';
 import Slider from 'react-slick';
+import { useState } from 'react';
+import { useEffect } from 'react';
+import { ethers } from 'ethers';
+import contract from '../../contract/nft.json';
 
-export default function TopNFTList() {
+export default function TopNFTList(props) {
+
+  const [minted, setMinted] = useState(0);
+  const [mainPrice, setMainPrice] = useState(0);
+  const [maxSupply, setMaxSupply] = useState(0);
+  const [nftItems, setNftItems] = useState([]);
+
+  useEffect(() => {
+    if (props.status === "connected") {
+      fetchSmartContract();
+    }
+  }, [props.status, props.chainId]);
+
+  useEffect(() => {
+    fetchNFTItems();
+  }, [
+    minted, maxSupply
+  ]);
+
+  const fetchNFTItems = () => {
+    let promises = [];
+    for (let index = 0; index < 10 && index < maxSupply && index < minted; index++) {
+      promises.push(fetch('arts/jsons/' + (index),
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          }
+        }
+      ));
+    }
+
+    Promise.all(promises).then((res) => {
+      let jsonPromises = [];
+      res.forEach(element => {
+        jsonPromises.push(element.json());
+      });
+      Promise.all(jsonPromises).then((response) => {
+        setNftItems(response.concat(response));
+        console.log(response);
+      }).catch((error) => {
+        console.log(error);
+      }).finally(() => {
+
+      });
+    }).catch((err) => {
+      console.log(err);
+    }).finally(() => {
+
+    });
+  };
+
+  const fetchSmartContract = () => {
+    const { ethereum } = window;
+    if (ethereum) {
+      const provider = new ethers.providers.Web3Provider(ethereum);
+      const signer = provider.getSigner();
+      const nftContract = new ethers.Contract(contract.address, contract.abi, signer);
+      let promises = [nftContract.minted(), nftContract.price(), nftContract.maxSupply()];
+      Promise.all(promises).then((res) => {
+        let mint = res[0];
+        let price = res[1];
+        let supply = res[2];
+        console.log(res);
+        setMinted(Number(mint._hex));
+        setMainPrice(Number(price));
+        setMaxSupply(Number(supply));
+      }).catch((err) => {
+        console.log(err);
+        setMinted(0);
+        setMainPrice(0);
+        setMaxSupply(0);
+      }).finally(() => {
+
+      });
+    } else {
+      console.log("Ethereum object does not exist");
+    }
+  };
+
   const settings = {
-    dots: false,
+    dots: true,
     arrow: true,
     infinite: true,
-    speed: 700,
+    speed: 1500,
     slidesToShow: 4,
     slidesToScroll: 1,
     autoplay: true,
@@ -49,33 +132,6 @@ export default function TopNFTList() {
     ],
   };
 
-  const ArtistItems = [
-    {
-      img: '1',
-      name: 'xander_hall',
-      price: '16.58',
-    },
-    {
-      img: '2',
-      name: 'hamza_pitts',
-      price: '14.55',
-    },
-    {
-      img: '3',
-      name: 'nathan_walls',
-      price: '24.13',
-    },
-    {
-      img: '4',
-      name: 'kelton_collier',
-      price: '62.68',
-    },
-    {
-      img: '5',
-      name: 'cade_glover',
-      price: '32.48',
-    },
-  ];
   return (
     <div className="section__artists mt-100">
       <div className="container">
@@ -85,31 +141,31 @@ export default function TopNFTList() {
           </div>
           <div className="section_body swiper_artists">
             <Slider {...settings}>
-              {ArtistItems.map((val, i) => (
+              {nftItems.map((val, i) => (
                 <div className="item" key={i}>
                   <div className="creator_item creator_card rounded_border space-x-10">
                     <div className="avatars space-x-10">
                       <div className="media">
-                        <div className="badge">
-                          <img src={`img/icons/Badge.svg`} alt="icons" />
-                        </div>
-                        <Link to="profile">
+                        <Link to={{ pathname: 'Item-details', state: { nft: val } }}>
                           <img
-                            src={`https://chikn.farm/static/3f072c94dd2bbf55c6cbed001b9eec65/60b46/roostr3.jpg`}
+                            src={`arts/images/${val.index}`}
                             alt="Avatar"
                             className="avatar avatar-md"
                           />
                         </Link>
                       </div>
                       <div>
-                        <Link to="profile">
+                        <Link to={{ pathname: props.info.explorer + '/address/' + contract.address }} target="_blank">
                           <p className="avatars_name color_black">
-                            @{val.name}...
+                            #{val.index}
+                          </p>
+                          <p className="avatars_name color_black">
+                            @{val.name}
                           </p>
                         </Link>
-                        <span className="price color_green">
-                          {val.price} ETH
-                        </span>
+                        <Link className="btn btn-sm btn-primary" to={{ pathname: 'https://' + props.info.net + '.opensea.io/assets/' + props.info.chain + '/' + contract.address + '/' + val.index }} target="_blank">
+                          Buy
+                        </Link>
                       </div>
                     </div>
                   </div>

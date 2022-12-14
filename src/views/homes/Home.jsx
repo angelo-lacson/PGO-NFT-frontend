@@ -12,7 +12,7 @@ const Home = (props) => {
     <div>
       <SiteHeader {...props} />
       <Hero1 />
-      <TopNFTList />
+      <TopNFTList {...props} />
       <Logos />
       <SiteFooter />
     </div>
