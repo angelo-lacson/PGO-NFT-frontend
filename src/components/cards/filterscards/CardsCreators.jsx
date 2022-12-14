@@ -86,6 +86,11 @@ function CardsCreators(props) {
     }
   };
 
+  const limit = 2;
+  const handleNumChange = event => {
+    setMintQty(event.target.value.slice(0, limit));
+  };
+
   return (
     <div className='d-flex flex-column'>
       <Popup
@@ -123,9 +128,11 @@ function CardsCreators(props) {
                   type="number"
                   className="form-control"
                   defaultValue={1}
+                  value={mintQty}
                   min={1}
                   max={10}
-                  onChange={(e) => { setMintQty(e.target.value) }}
+                  maxLength="2"
+                  onChange={(e) => { handleNumChange(e) }}
                   disabled={minting}
                 />
                 <div className="hr" />
@@ -137,7 +144,7 @@ function CardsCreators(props) {
                   </span>
                 </p>
                 <div className="hr" />
-                <button className="btn btn-primary w-full" disabled={mintQty < 1 || minting} onClick={() => { mintNFT() }}>
+                <button className="btn btn-primary w-full" disabled={mintQty > 10 || mintQty < 1 || minting} onClick={() => { mintNFT() }}>
                   {
                     minting && (
                       <span>
