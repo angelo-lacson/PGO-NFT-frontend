@@ -97,7 +97,7 @@ const CardProfile = (props) => {
   const ref = useRef();
   const closeTooltip = () => ref.current.close();
   return (
-    <div className="row mb-30_reset">
+    <div className="row mb-30_reset w-100">
       {nftItems.map((val, i) => (
         <div className="col-xl-3 col-lg-4 col-md-6 col-sm-6" key={i}>
           <div className="card__item four">
