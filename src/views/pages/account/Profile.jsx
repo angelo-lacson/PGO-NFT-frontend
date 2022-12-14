@@ -14,9 +14,9 @@ const Profile = (props) => {
   return (
     <div>
       <SiteHeader {...props} />
-      <div class="hero_marketplace bg_white">
-        <div class="container">
-          <h1 class="text-center">My Wallet</h1>
+      <div className="hero_marketplace bg_white">
+        <div className="container">
+          <h1 className="text-center">My Wallet</h1>
         </div>
       </div>
       <div className="d-flex justify-content-center">

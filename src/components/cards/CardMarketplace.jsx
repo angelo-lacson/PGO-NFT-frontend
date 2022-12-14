@@ -63,7 +63,6 @@ function CardMarketplace(props) {
           nfts.push(nft);
         });
         setNftItems(nfts);
-        console.log(nfts);
       }).catch((error) => {
         console.log(error);
       }).finally(() => {
