@@ -72,7 +72,6 @@ export default function TopNFTList(props) {
         let mint = res[0];
         let price = res[1];
         let supply = res[2];
-        console.log(res);
         setMinted(Number(mint._hex));
         setMainPrice(Number(price));
         setMaxSupply(Number(supply));

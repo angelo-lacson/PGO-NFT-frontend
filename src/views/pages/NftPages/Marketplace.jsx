@@ -58,7 +58,6 @@ const Marketplace = (props) => {
         const nftContract = new ethers.Contract(contract.address, contract.abi, signer);
         nftContract.mint(qty, { value: ethers.utils.parseEther(ethers.utils.formatEther((qty * mainPrice).toString())) }).then((res) => {
           res.wait().then((response) => {
-            console.log(response);
             if (callback && typeof callback === 'function') {
               callback(true);
               fetchSmartContract();
