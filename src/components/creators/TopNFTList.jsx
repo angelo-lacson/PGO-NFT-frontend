@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useEffect } from 'react';
 import { ethers } from 'ethers';
 import contract from '../../contract/nft.json';
+import env from "react-dotenv";
 
 export default function TopNFTList(props) {
 
@@ -15,7 +16,6 @@ export default function TopNFTList(props) {
   const [mainPrice, setMainPrice] = useState(0);
   const [maxSupply, setMaxSupply] = useState(0);
   const [nftItems, setNftItems] = useState([]);
-
   useEffect(() => {
     if (props.status === "connected") {
       fetchSmartContract();
@@ -31,7 +31,7 @@ export default function TopNFTList(props) {
   const fetchNFTItems = () => {
     let promises = [];
     for (let index = 0; index < 10 && index < maxSupply && index < minted; index++) {
-      promises.push(fetch('arts/jsons/' + (index),
+      promises.push(fetch(env.BACKEND_ORIGIN + ':' + env.BACKEND_PORT + '/arts/jsons/' + (index),
         {
           headers: {
             'Content-Type': 'application/json',
@@ -48,7 +48,6 @@ export default function TopNFTList(props) {
       });
       Promise.all(jsonPromises).then((response) => {
         setNftItems(response.concat(response));
-        console.log(response);
       }).catch((error) => {
         console.log(error);
       }).finally(() => {
@@ -147,7 +146,7 @@ export default function TopNFTList(props) {
                       <div className="media">
                         <Link to={{ pathname: 'Item-details', state: { nft: val } }}>
                           <img
-                            src={`arts/images/${val.index}`}
+                            src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/${val.index}`}
                             alt="Avatar"
                             className="avatar avatar-md"
                           />

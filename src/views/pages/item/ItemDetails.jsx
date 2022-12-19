@@ -11,6 +11,7 @@ import { useEffect } from 'react';
 import { Accordion, AccordionItem, AccordionItemButton, AccordionItemHeading, AccordionItemPanel } from 'react-accessible-accordion';
 import contract from '../../../contract/nft.json';
 import { ethers } from 'ethers';
+import env from "react-dotenv";
 
 const ItemDetails = (props) => {
   const location = useLocation();
@@ -18,7 +19,9 @@ const ItemDetails = (props) => {
   const [isShare, setShare] = useState(false);
   const [nftDetail, setNFTDetail] = useState(null);
   const [minted, setMinted] = useState(0);
-
+  if (!location.state || !location.state.nft) {
+    document.location.href = '/';
+  }
   const nft = location.state.nft;
   useEffect(() => {
     if (props.status === "connected") {
@@ -49,7 +52,7 @@ const ItemDetails = (props) => {
   };
 
   useEffect(() => {
-    fetch('arts/jsons/' + (nft.index),
+    fetch(env.BACKEND_ORIGIN + ':' + env.BACKEND_PORT + '/arts/jsons/' + (nft.index),
       {
         headers: {
           'Content-Type': 'application/json',
@@ -92,7 +95,7 @@ const ItemDetails = (props) => {
             <div className="col-lg-6">
               <img
                 className="item_img"
-                src={`arts/images/${nft.index}`}
+                src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/${nft.index}`}
                 alt="ImgPreview"
               />
             </div>

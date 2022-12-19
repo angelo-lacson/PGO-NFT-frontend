@@ -6,6 +6,7 @@ import contract from '../../contract/nft.json';
 import 'reactjs-popup/dist/index.css';
 import Pagination from './filterscards/Pagination';
 import { ethers } from 'ethers';
+import env from "react-dotenv";
 
 function CardMarketplace(props) {
 
@@ -28,7 +29,7 @@ function CardMarketplace(props) {
   }, [page, countPerPage, maxSupply]);
 
   const mintNFY = () => {
-    if(props.changeTab && typeof props.changeTab === 'function') {
+    if (props.changeTab && typeof props.changeTab === 'function') {
       props.changeTab(2);
     }
   };
@@ -36,7 +37,7 @@ function CardMarketplace(props) {
   const fetchNFTItems = () => {
     let promises = [];
     for (let index = page * countPerPage; index < (page + 1) * countPerPage && index < maxSupply; index++) {
-      promises.push(fetch('arts/jsons/' + (index),
+      promises.push(fetch(env.BACKEND_ORIGIN + ':' + env.BACKEND_PORT + '/arts/jsons/' + (index),
         {
           headers: {
             'Content-Type': 'application/json',
@@ -84,7 +85,7 @@ function CardMarketplace(props) {
               {/* =============== */}
               <div className="card_head">
                 <Link to={{ pathname: 'Item-details', state: { nft: val } }}>
-                  <img src={`arts/images/${val.img}`} alt="nftimage" />
+                  <img src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/${val.index}`} alt="nftimage" />
                 </Link>
               </div>
               {/* =============== */}

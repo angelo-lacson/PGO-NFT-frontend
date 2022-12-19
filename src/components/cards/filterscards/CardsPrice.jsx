@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import 'reactjs-popup/dist/index.css';
 import Pagination from './Pagination';
 import contract from '../../../contract/nft.json';
+import env from "react-dotenv";
 
 function CardsPrice(props) {
 
@@ -27,7 +28,7 @@ function CardsPrice(props) {
   const fetchNFTItems = () => {
     let promises = [];
     for (let index = page * countPerPage; index < (page + 1) * countPerPage && index < maxSupply && index < minted; index++) {
-      promises.push(fetch('arts/jsons/' + (index),
+      promises.push(fetch(env.BACKEND_ORIGIN + ':' + env.BACKEND_PORT + '/arts/jsons/' + (index),
         {
           headers: {
             'Content-Type': 'application/json',
@@ -75,7 +76,7 @@ function CardsPrice(props) {
               {/* =============== */}
               <div className="card_head">
                 <Link to={{ pathname: 'Item-details', state:{ nft: val } }}>
-                  <img src={`arts/images/${val.img}`} alt="nftimage" />
+                  <img src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/${val.index}`} alt="nftimage" />
                 </Link>
               </div>
               {/* =============== */}

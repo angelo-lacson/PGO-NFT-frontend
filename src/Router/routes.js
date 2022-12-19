@@ -40,27 +40,27 @@ const Routes = (props) => {
             <Router>
                 <Switch>
                     <Route exact path="/" render={() => <Home {...props} />} />
-                    <Route exact path="/preview" render={() => <Preview {...props} />} />
+                    {/* <Route exact path="/preview" render={() => <Preview {...props} />} />
                     <Route path="/home-1" render={() => <Home1 {...props} />} />
                     <Route path="/home-2" render={() => <Home2 {...props} />} />
-                    <Route path="/home-3" render={() => <Home3 {...props} />} />
+                    <Route path="/home-3" render={() => <Home3 {...props} />} /> */}
                     {/* inner pages */}
-                    <Route path="/connect-wallet" render={() => <ConnectWalllet {...props} />} />
+                    {/* <Route path="/connect-wallet" render={() => <ConnectWalllet {...props} />} /> */}
                     <Route path="/login" render={() => <Login {...props} />} />
-                    <Route path="/profile" render={() => <Profile {...props} />} />
+                    {/* <Route path="/profile" render={() => <Profile {...props} />} /> */}
                     <Route path="/wallet" render={() => <Profile {...props} />} />
-                    <Route path="/edit-profile" render={() => <EditProfile {...props} />} />
+                    {/* <Route path="/edit-profile" render={() => <EditProfile {...props} />} />
                     <Route path="/register" render={() => <Register {...props} />} />
                     <Route path="/blog" render={() => <Blog {...props} />} />
-                    <Route path="/article" render={() => <Article {...props} />} />
+                    <Route path="/article" render={() => <Article {...props} />} /> */}
                     <Route path="/item-details" render={() => <ItemDetails {...props} />} />
-                    <Route path="/upload" render={() => <Upload {...props} />} />
+                    {/* <Route path="/upload" render={() => <Upload {...props} />} />
                     <Route path="/upload-type" render={() => <UploadType {...props} />} />
                     <Route path="/collections" render={() => <Collections {...props} />} />
                     <Route path="/creators" render={() => <Creators {...props} />} />
-                    <Route path="/live-auctions" render={() => <LiveAuctions {...props} />} />
+                    <Route path="/live-auctions" render={() => <LiveAuctions {...props} />} /> */}
                     <Route path="/marketplace" render={() => <Marketplace {...props} />} />
-                    <Route path="/ranking" render={() => <Ranking {...props} />} />
+                    {/* <Route path="/ranking" render={() => <Ranking {...props} />} />
                     <Route path="/upcoming-projects" render={() => <UpcomingProjects {...props} />} />
                     <Route path="/activity" render={() => <Activity {...props} />} />
                     <Route path="/newsletter" render={() => <Newsletter {...props} />} />
@@ -71,7 +71,7 @@ const Routes = (props) => {
                     <Route path="/privacy-policy" render={() => <PrivacyPolicy {...props} />} />
                     <Route path="/forum" render={() => <Forum {...props} />} />
                     <Route path="/post-details" render={() => <PostDetails {...props} />} />
-                    <Route path="/contact" render={() => <Contact {...props} />} />
+                    <Route path="/contact" render={() => <Contact {...props} />} /> */}
                     <Route render={() => <NotFound {...props} />} />
 
                 </Switch>

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 import Pagination from './Pagination';
-
+import env from "react-dotenv";
 
 function CardsCreators(props) {
 
@@ -37,7 +37,7 @@ function CardsCreators(props) {
   const fetchNFTItems = () => {
     let promises = [];
     for (let index = page * countPerPage + minted; index < (page + 1) * countPerPage + minted && index < maxSupply; index++) {
-      promises.push(fetch('arts/jsons/' + (index),
+      promises.push(fetch(env.BACKEND_ORIGIN + ':' + env.BACKEND_PORT + '/arts/jsons/' + (index),
         {
           headers: {
             'Content-Type': 'application/json',
@@ -206,7 +206,7 @@ function CardsCreators(props) {
                 {/* =============== */}
                 <div className="card_head">
                   <Link to={{ pathname: 'Item-details', state: { nft: val } }}>
-                    <img src={`arts/images/${val.img}`} alt="nftimage" />
+                    <img src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/${val.index}`} alt="nftimage" />
                   </Link>
                 </div>
                 {/* =============== */}

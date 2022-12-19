@@ -1,5 +1,6 @@
 import React from 'react';
 import {Link} from 'react-router-dom';
+import env from "react-dotenv";
 
 const Hero1 = () => {
   return (
@@ -29,7 +30,7 @@ const Hero1 = () => {
             <img
               className="img-fluid w-full"
               id="img_js"
-              src="arts/images/0"
+              src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/0`}
               alt="img"
             />
           </div>

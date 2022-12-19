@@ -6,6 +6,7 @@ import 'reactjs-popup/dist/index.css';
 import contract from '../../contract/nft.json';
 import { ethers } from 'ethers';
 import { useState } from 'react';
+import env from "react-dotenv";
 
 const CardProfile = (props) => {
 
@@ -55,7 +56,7 @@ const CardProfile = (props) => {
     let promises = [];
     if (myTokens && myTokens.length > 0) {
       myTokens.forEach(index => {
-        promises.push(fetch('arts/jsons/' + (index),
+        promises.push(fetch(env.BACKEND_ORIGIN + ':' + env.BACKEND_PORT + '/arts/jsons/' + (index),
           {
             headers: {
               'Content-Type': 'application/json',
@@ -105,7 +106,7 @@ const CardProfile = (props) => {
               {/* =============== */}
               <div className="card_head">
                 <Link to={{ pathname: 'Item-details', state: { nft: val } }}>
-                  <img src={`arts/images/${val.img}`} alt="nftimage" />
+                  <img src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/${val.index}`} alt="nftimage" />
                 </Link>
               </div>
               {/* =============== */}
