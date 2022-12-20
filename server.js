@@ -27,4 +27,4 @@ app.get('/arts/:artType/:tokenId', (req, res) => {
 });
 const port = process.env.BACKEND_PORT || 8082;
 
-app.listen(port, () => console.log(`Server running on port ${port}`));
+app.listen(port, 'localhost', () => console.log(`Server running on port ${port}`));

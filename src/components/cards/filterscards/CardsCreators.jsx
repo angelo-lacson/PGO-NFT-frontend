@@ -37,7 +37,7 @@ function CardsCreators(props) {
   const fetchNFTItems = () => {
     let promises = [];
     for (let index = page * countPerPage + minted; index < (page + 1) * countPerPage + minted && index < maxSupply; index++) {
-      promises.push(fetch(env.BACKEND_ORIGIN + ':' + env.BACKEND_PORT + '/arts/jsons/' + (index),
+      promises.push(fetch(env.BACKEND_ORIGIN + '/arts/jsons/' + (index),
         {
           headers: {
             'Content-Type': 'application/json',
@@ -206,7 +206,7 @@ function CardsCreators(props) {
                 {/* =============== */}
                 <div className="card_head">
                   <Link to={{ pathname: 'Item-details', state: { nft: val } }}>
-                    <img src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/${val.index}`} alt="nftimage" />
+                    <img src={`${env.BACKEND_ORIGIN}/arts/images/${val.index}`} alt="nftimage" />
                   </Link>
                 </div>
                 {/* =============== */}

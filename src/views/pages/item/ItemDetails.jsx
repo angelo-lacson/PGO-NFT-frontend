@@ -52,7 +52,7 @@ const ItemDetails = (props) => {
   };
 
   useEffect(() => {
-    fetch(env.BACKEND_ORIGIN + ':' + env.BACKEND_PORT + '/arts/jsons/' + (nft.index),
+    fetch(env.BACKEND_ORIGIN + '/arts/jsons/' + (nft.index),
       {
         headers: {
           'Content-Type': 'application/json',
@@ -95,7 +95,7 @@ const ItemDetails = (props) => {
             <div className="col-lg-6">
               <img
                 className="item_img"
-                src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/${nft.index}`}
+                src={`${env.BACKEND_ORIGIN}/arts/images/${nft.index}`}
                 alt="ImgPreview"
               />
             </div>

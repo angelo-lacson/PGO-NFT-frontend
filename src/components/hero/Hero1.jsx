@@ -30,7 +30,7 @@ const Hero1 = () => {
             <img
               className="img-fluid w-full"
               id="img_js"
-              src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/0`}
+              src={`${env.BACKEND_ORIGIN}/arts/images/0`}
               alt="img"
             />
           </div>

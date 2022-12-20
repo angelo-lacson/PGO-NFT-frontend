@@ -31,7 +31,7 @@ export default function TopNFTList(props) {
   const fetchNFTItems = () => {
     let promises = [];
     for (let index = 0; index < 10 && index < maxSupply && index < minted; index++) {
-      promises.push(fetch(env.BACKEND_ORIGIN + ':' + env.BACKEND_PORT + '/arts/jsons/' + (index),
+      promises.push(fetch(env.BACKEND_ORIGIN + '/arts/jsons/' + (index),
         {
           headers: {
             'Content-Type': 'application/json',
@@ -146,7 +146,7 @@ export default function TopNFTList(props) {
                       <div className="media">
                         <Link to={{ pathname: 'Item-details', state: { nft: val } }}>
                           <img
-                            src={`${env.BACKEND_ORIGIN}:${env.BACKEND_PORT}/arts/images/${val.index}`}
+                            src={`${env.BACKEND_ORIGIN}/arts/images/${val.index}`}
                             alt="Avatar"
                             className="avatar avatar-md"
                           />
