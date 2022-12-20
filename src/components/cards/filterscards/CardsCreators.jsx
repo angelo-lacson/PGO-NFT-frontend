@@ -127,7 +127,6 @@ function CardsCreators(props) {
                 <input
                   type="number"
                   className="form-control"
-                  defaultValue={1}
                   value={mintQty}
                   min={1}
                   max={10}
