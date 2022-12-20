@@ -39,7 +39,6 @@ const ItemDetails = (props) => {
       Promise.all(promises).then((res) => {
         let mint = res[0];
         setMinted(Number(mint._hex));
-        console.log(Number(mint._hex));
       }).catch((err) => {
         console.log(err);
         setMinted(0);
@@ -61,7 +60,6 @@ const ItemDetails = (props) => {
       }
     ).then(res => {
       res.json().then((resonse) => {
-        console.log(resonse, props);
         setNFTDetail(resonse);
       }).catch((error) => {
         console.log(error);
