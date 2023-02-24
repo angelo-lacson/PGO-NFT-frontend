@@ -14,7 +14,7 @@ const Profile = (props) => {
   return (
     <div>
       <SiteHeader {...props} />
-      <div className="hero_marketplace bg_white">
+      <div className="hero_marketplace bg_white" style={{paddingBottom: 0}}>
         <div className="container">
           <h1 className="text-center">My Wallet</h1>
         </div>

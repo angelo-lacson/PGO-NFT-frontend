@@ -5,10 +5,9 @@ import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 import Pagination from './Pagination';
 import env from "react-dotenv";
-import MetamaskButton from '../../header/MetamaskButton';
 
 function CardsCreators(props) {
-
+  
   const ref = useRef();
   const resultRef = useRef();
   const closeTooltip = () => ref.current.close();
@@ -24,6 +23,7 @@ function CardsCreators(props) {
   const [minting, setMinting] = useState(false);
   const [mintSuccess, setMintSuccess] = useState(false);
   const [status, setStatus] = useState("");
+  const [chainId, setChainId] = useState("");
 
   useEffect(() => {
     setMaxSupply(typeof props.maxSupply === 'number' ? props.maxSupply : 0);
@@ -31,7 +31,8 @@ function CardsCreators(props) {
     setMainPrice(typeof props.mainPrice === 'number' ? props.mainPrice : 0);
     setCountPerPage(typeof props.countPerPage === 'number' ? props.countPerPage : 12);
     setStatus(props.status);
-  }, [props.maxSupply, props.minted, props.mainPrice, props.countPerPage, props.status]);
+    setChainId(props.chainId);
+  }, [props.maxSupply, props.minted, props.mainPrice, props.countPerPage, props.status, props.chainId]);
 
   useEffect(() => {
     fetchNFTItems();
@@ -96,7 +97,7 @@ function CardsCreators(props) {
 
   return (
     <div className='d-flex flex-column'>
-      {status === 'connected' ? (
+      {status === 'connected' ? (chainId === props.networks[props.info.chain] ? (
         <Popup
           className="custom"
           ref={ref}
@@ -200,7 +201,9 @@ function CardsCreators(props) {
             </div>
           </div>
         </Popup>
-      ) : (
+      ) : <div className='m-auto'>
+        Swich Wallet to Mint NFT
+      </div>) : (
         <div className='m-auto'>
           Connect Wallet to Mint NFT
         </div>

@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 
 import { ethers } from 'ethers';
 import contract from '../../../contract/nft.json';
+import env from "react-dotenv";
 
 const Marketplace = (props) => {
 
@@ -21,29 +22,24 @@ const Marketplace = (props) => {
   }, [props.chainId]);
 
   const fetchSmartContract = () => {
-    const { ethereum } = window;
-    if (ethereum) {
-      const provider = new ethers.providers.Web3Provider(ethereum);
-      const nftContract = new ethers.Contract(contract.address, contract.abi, provider);
-      let promises = [nftContract.minted(), nftContract.price(), nftContract.maxSupply()];
-      Promise.all(promises).then((res) => {
-        let mint = res[0];
-        let price = res[1];
-        let supply = res[2];
-        setMinted(Number(mint._hex));
-        setMainPrice(Number(price));
-        setMaxSupply(Number(supply));
-      }).catch((err) => {
-        console.log(err);
-        setMinted(0);
-        setMainPrice(0);
-        setMaxSupply(0);
-      }).finally(() => {
+    const provider = new ethers.providers.InfuraProvider(env.CHAIN, env.INFRA_KEY);
+    const nftContract = new ethers.Contract(contract.address, contract.abi, provider);
+    let promises = [nftContract.minted(), nftContract.price(), nftContract.maxSupply()];
+    Promise.all(promises).then((res) => {
+      let mint = res[0];
+      let price = res[1];
+      let supply = res[2];
+      setMinted(Number(mint._hex));
+      setMainPrice(Number(price));
+      setMaxSupply(Number(supply));
+    }).catch((err) => {
+      console.log(err);
+      setMinted(0);
+      setMainPrice(0);
+      setMaxSupply(0);
+    }).finally(() => {
 
-      });
-    } else {
-      console.log("Ethereum object does not exist");
-    }
+    });
   };
 
   const mintNFT = (qty, callback) => {

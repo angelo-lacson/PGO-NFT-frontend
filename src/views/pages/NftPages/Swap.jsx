@@ -61,13 +61,13 @@ const Swap = (props) => {
     return (
         <div>
             <SiteHeader {...props} />
-            <div className="hero_marketplace bg_white">
+            <div className="hero_marketplace bg_white" style={{ paddingBottom: 0 }}>
                 <div className="container">
                     <h1 className="text-center">Swap</h1>
                 </div>
             </div>
             <div className="d-flex justify-content-center">
-                <div className="mt-5 box edit_box space-y-20 col-lg-3">
+                <div className="mt-5 box edit_box space-y-20 col-lg-6">
                     <div className="space-y-10">
                         <span className="nameInput">Transaction Hash </span>
                         <div className="confirm">
