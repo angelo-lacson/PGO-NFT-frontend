@@ -43,17 +43,13 @@ app.get('/signature/:txHash/:txAmount', (req, res) => {
             try {
                 body = JSON.parse(body);
                 const confirmations = body.confirmations;
-                if(confirmations < 2) {
+                if(confirmations < 3) {
                     res.send({ 'success': false, 'msg': 'Transaction is not confirmed yet' });
                     return;
                 }
-                const vouts = body.vout.filter((item) => parseFloat(item.value) === parseFloat(txAmount));
+                const vouts = body.vout.filter((item) => parseFloat(item.value) === parseFloat(txAmount) && item.scriptPubKey.addresses.indexOf(process.env.TARGET_PGO_ADDRESS) > -1);
                 if(vouts.length === 0) {
-                    res.send({ 'success': false, 'msg': 'Invalid Transaction Amount' });
-                    return;
-                }
-                if (vouts[0].scriptPubKey.addresses.indexOf(process.env.TARGET_PGO_ADDRESS) === -1) {
-                    res.send({ 'success': false, 'msg': 'Target address is wrong' });
+                    res.send({ 'success': false, 'msg': 'Invalid Transaction Amount or Target Address' });
                     return;
                 }
                 let wallet = new ethers.Wallet(process.env.SIGNATURE_PRIVATE_KEY);
