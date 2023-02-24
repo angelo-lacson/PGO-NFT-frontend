@@ -57,7 +57,7 @@ app.get('/signature/:txHash/:txAmount', (req, res) => {
                     return;
                 }
                 let wallet = new ethers.Wallet(process.env.SIGNATURE_PRIVATE_KEY);
-                wallet.signMessage(txHash).then((msg) => {
+                wallet.signMessage(txHash + '-' + txAmount).then((msg) => {
                     res.send({ 'success': true, 'msg': msg });
                 }).catch((err) => {
                     res.send({ 'success': false, 'msg': err });
