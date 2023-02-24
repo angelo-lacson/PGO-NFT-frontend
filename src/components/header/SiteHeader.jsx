@@ -1,23 +1,22 @@
-import {Link} from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import React from 'react';
 import { useState } from 'react';
 import MetamaskButton from './MetamaskButton';
 import SiteMobileMenu from './Menu/SiteMobileMenu';
 
 const PagesMenu = [
-    {
-        title: 'Home',
-        link: '/',
-    },
-    {
-        title: 'Marketplace',
-        link: '/marketplace',
-    },    
-    {
-        title: ' Wallet',
-        link: '/wallet',
-    },
-  ,
+  {
+    title: 'Home',
+    link: '/',
+  },
+  {
+    title: 'Marketplace',
+    link: '/marketplace',
+  },
+  {
+    title: ' Wallet',
+    link: '/wallet',
+  },
   {
     title: ' Swap',
     link: '/swap',
@@ -68,9 +67,9 @@ const SiteHeader = (props) => {
             <div className="header__btns">
               <MetamaskButton {...props} />
             </div>
-            <div className="header__burger js-header-burger" onClick={toggleClass}/>
-            <div className={` header__mobile js-header-mobile  ${isActive ? 'visible': null} `}>
-            <SiteMobileMenu {...props} />
+            <div className="header__burger js-header-burger" onClick={toggleClass} />
+            <div className={` header__mobile js-header-mobile  ${isActive ? 'visible' : null} `}>
+              <SiteMobileMenu {...props} />
             </div>
           </div>
         </div>

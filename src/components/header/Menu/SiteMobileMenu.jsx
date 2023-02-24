@@ -14,6 +14,10 @@ const Menu = [
         title: ' Wallet',
         link: '/wallet',
     },
+    {
+        title: ' Swap',
+        link: '/swap',
+    }
 ];
 function SiteMobileMenu(props) {
     return (
