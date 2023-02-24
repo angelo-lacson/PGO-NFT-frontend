@@ -47,7 +47,7 @@ const Routes = (props) => {
                     <Route path="/home-3" render={() => <Home3 {...props} />} /> */}
                     {/* inner pages
                     {/* <Route path="/connect-wallet" render={() => <ConnectWalllet {...props} />} /> */}
-                    <Route path="/login" render={() => <Login {...props} />} />
+                    {/* <Route path="/login" render={() => <Login {...props} />} /> */}
                     {/* <Route path="/profile" render={() => <Profile {...props} />} /> */}
                     <Route path="/wallet" render={() => <Profile {...props} />} />
                     {/* <Route path="/edit-profile" render={() => <EditProfile {...props} />} />
