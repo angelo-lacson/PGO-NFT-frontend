@@ -17,6 +17,11 @@ const PagesMenu = [
         title: ' Wallet',
         link: '/wallet',
     },
+  ,
+  {
+    title: ' Swap',
+    link: '/swap',
+  },
 ];
 
 const SiteHeader = (props) => {

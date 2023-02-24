@@ -17,10 +17,8 @@ export default function TopNFTList(props) {
   const [maxSupply, setMaxSupply] = useState(0);
   const [nftItems, setNftItems] = useState([]);
   useEffect(() => {
-    if (props.status === "connected") {
-      fetchSmartContract();
-    }
-  }, [props.status, props.chainId]);
+    fetchSmartContract();
+  }, [props.chainId]);
 
   useEffect(() => {
     fetchNFTItems();
@@ -64,8 +62,7 @@ export default function TopNFTList(props) {
     const { ethereum } = window;
     if (ethereum) {
       const provider = new ethers.providers.Web3Provider(ethereum);
-      const signer = provider.getSigner();
-      const nftContract = new ethers.Contract(contract.address, contract.abi, signer);
+      const nftContract = new ethers.Contract(contract.address, contract.abi, provider);
       let promises = [nftContract.minted(), nftContract.price(), nftContract.maxSupply()];
       Promise.all(promises).then((res) => {
         let mint = res[0];

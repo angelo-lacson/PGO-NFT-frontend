@@ -17,17 +17,14 @@ const Marketplace = (props) => {
 
 
   useEffect(() => {
-    if (props.status === "connected") {
-      fetchSmartContract();
-    }
-  }, [props.status, props.chainId]);
+    fetchSmartContract();
+  }, [props.chainId]);
 
   const fetchSmartContract = () => {
     const { ethereum } = window;
     if (ethereum) {
       const provider = new ethers.providers.Web3Provider(ethereum);
-      const signer = provider.getSigner();
-      const nftContract = new ethers.Contract(contract.address, contract.abi, signer);
+      const nftContract = new ethers.Contract(contract.address, contract.abi, provider);
       let promises = [nftContract.minted(), nftContract.price(), nftContract.maxSupply()];
       Promise.all(promises).then((res) => {
         let mint = res[0];
@@ -79,7 +76,7 @@ const Marketplace = (props) => {
         console.log("Ethereum object does not exist");
       }
     }
-    
+
   };
 
   useDocumentTitle(' Marketplace');
