@@ -5,6 +5,8 @@ import SiteHeader from "../../../components/header/SiteHeader";
 import env from "react-dotenv";
 import { Accordion, AccordionItem, AccordionItemButton, AccordionItemHeading, AccordionItemPanel } from "react-accessible-accordion";
 
+let rejected = false;
+
 const Swap = (props) => {
 
     const [loadingSignature, setLoadingSignature] = useState(false);
@@ -18,20 +20,19 @@ const Swap = (props) => {
 
     const [chainId, setChainId] = useState("");
     const [status, setStatus] = useState(props.status);
-    const [rejected, setRejected] = useState(false);
 
     const connectWalllet = async () => {
-        if (props.status === "noConnected") {
+        if (props.status === "notConnected") {
             if (props.connect && props.switchChain) {
                 try {
                     await props.switchChain(props.networks[props.info.chain]);
                     await props.connect()
                 } catch (error) {
                     console.log(error);
-                    setRejected(true);
+                    rejected = true;
                     toast.error(
                         <div>
-                            <span>{error.message}</span>
+                            <span>{"Connect Wallet to Mint!"}</span>
                         </div>,
                         { position: toast.POSITION.TOP_RIGHT }
                     );
