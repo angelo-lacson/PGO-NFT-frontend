@@ -1,6 +1,7 @@
 import "./assets/css/plugins/bootstrap.min.css";
 import 'remixicon/fonts/remixicon.css'
 import "./assets/scss/style.scss";
+import "./assets/scss/custom.scss";
 import { useMetaMask, useConnectedMetaMask } from 'metamask-react';
 import Router from "./Router/routes";
 import React from "react";
@@ -48,7 +49,6 @@ function App() {
     net: env.NET,
     explorer: env.EXPLORER
   };
-  console.log(TOKENINFO);
 
   const { status, connect, switchChain, addChain } = useMetaMask();
 

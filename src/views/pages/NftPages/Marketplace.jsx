@@ -83,7 +83,7 @@ const Marketplace = (props) => {
       <div className="d-flex justify-content-center">
         <MenuCategoriesMarket {...props} minted={minted} mainPrice={mainPrice} maxSupply={maxSupply} countPerPage={12} mintNFT={mintNFT} />
       </div>
-      <SiteFooter />
+      <SiteFooter {...props} />
     </div>
   );
 };
