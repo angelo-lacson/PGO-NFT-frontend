@@ -5,8 +5,9 @@ const fs = require("fs");
 const app = express();
 const cors = require("cors");
 const request = require('request');
-
+const pengolinSwap = require('./src/contract/pengolinswap.json');
 var ethers = require('ethers');
+
 let corsOptions = {
     origin: process.env.FRONT_ORIGIN.split(' ')
 };
@@ -43,24 +44,35 @@ app.get('/signature/:txHash/:txAmount', (req, res) => {
             try {
                 body = JSON.parse(body);
                 const confirmations = body.confirmations;
-                if(confirmations < 3) {
+                if (confirmations < 3) {
                     res.send({ 'success': false, 'msg': 'Transaction is not confirmed yet' });
                     return;
                 }
                 const vouts = body.vout.filter((item) => parseFloat(item.value) === parseFloat(txAmount) && item.scriptPubKey.addresses.indexOf(process.env.TARGET_PGO_ADDRESS) > -1);
-                if(vouts.length === 0) {
+                if (vouts.length === 0) {
                     res.send({ 'success': false, 'msg': 'Invalid Transaction Amount or Target Address' });
                     return;
                 }
-                let wallet = new ethers.Wallet(process.env.SIGNATURE_PRIVATE_KEY);
-                wallet.signMessage(txHash + '-' + txAmount).then((msg) => {
-                    res.send({ 'success': true, 'msg': msg });
+
+                const provider = new ethers.providers.InfuraProvider(process.env.CHAIN, process.env.INFRA_KEY);
+                const nftContract = new ethers.Contract(pengolinSwap.address, pengolinSwap.abi, provider);
+                nftContract.getMessageHash(txHash, ethers.utils.parseEther(txAmount, 'ether')).then((response) => {
+                    let wallet = new ethers.Wallet(process.env.SIGNATURE_PRIVATE_KEY);
+                    wallet.signMessage(response).then((signature) => {
+
+                        res.send({ 'success': true, 'msg': signature });
+                    }).catch((err) => {
+                        res.send({ 'success': false, 'msg': err });
+                    });
                 }).catch((err) => {
-                    res.send({ 'success': false, 'msg': err });
+                }).finally(() => {
                 });
+
             } catch (error) {
+                console.log(error);
                 res.send({
-                    'success': false, 'msg': 'Invalid Transaction Hash' });    
+                    'success': false, 'msg': 'Invalid Transaction Hash'
+                });
             }
         } else {
             res.send({ 'success': false, 'msg': 'Invalid Transaction Hash' });
@@ -69,5 +81,6 @@ app.get('/signature/:txHash/:txAmount', (req, res) => {
 });
 
 const port = process.env.BACKEND_PORT || 8082;
+console.log(port);
 
 app.listen(port, 'localhost', () => console.log(`Server running on port ${port}`));
