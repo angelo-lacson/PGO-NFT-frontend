@@ -56,11 +56,11 @@ app.get('/signature/:txHash/:txAmount', (req, res) => {
 
                 const provider = new ethers.providers.InfuraProvider(process.env.CHAIN, process.env.INFRA_KEY);
                 const nftContract = new ethers.Contract(pengolinSwap.address, pengolinSwap.abi, provider);
+                
                 nftContract.getMessageHash(txHash, ethers.utils.parseEther(txAmount, 'ether')).then((response) => {
                     let wallet = new ethers.Wallet(process.env.SIGNATURE_PRIVATE_KEY);
-                    wallet.signMessage(response).then((signature) => {
-
-                        res.send({ 'success': true, 'msg': signature });
+                    wallet.signMessage(ethers.utils.arrayify(response)).then((signature) => {
+                        res.send({ 'success': true, 'msg': signature, 'hash': response });
                     }).catch((err) => {
                         res.send({ 'success': false, 'msg': err });
                     });

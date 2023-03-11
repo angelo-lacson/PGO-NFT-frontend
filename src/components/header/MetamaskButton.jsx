@@ -21,16 +21,6 @@ const MetamaskButton = (props) => {
         props.status, props.connect, props.account, props.chainId
     ]);
 
-    const copyToClipboard = (account) => {
-        navigator.clipboard.writeText(account);
-        setTimeout(() => { 
-            toast.success(
-                'Copied',
-                { position: toast.POSITION.TOP_RIGHT }
-            );
-         }, 100);
-    };
-
     const renderMetamaskButton = () => {
 
         switch (status) {
@@ -102,7 +92,7 @@ const MetamaskButton = (props) => {
                     );
                 }
                 return (
-                    <div className="btn btn-grad btn-sm" onClick={() => copyToClipboard(account)} style={{ minWidth: 130 }}>
+                    <div className="btn btn-grad btn-sm" style={{ minWidth: 130 }}>
                         <i className="ri-wallet-3-line" />
                         <span>{account.substring(0, 8) + "..."}
                         </span>

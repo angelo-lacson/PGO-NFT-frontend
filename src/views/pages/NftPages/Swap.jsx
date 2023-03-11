@@ -6,22 +6,29 @@ import pengolinSwapContract from '../../../contract/pengolinswap.json';
 import env from "react-dotenv";
 import { Accordion, AccordionItem, AccordionItemButton, AccordionItemHeading, AccordionItemPanel } from "react-accessible-accordion";
 import { ethers } from 'ethers';
+import Popup from "reactjs-popup";
+import { useRef } from "react";
 
 let rejected = false;
 
 const Swap = (props) => {
 
-    const [loadingSignature, setLoadingSignature] = useState(false);
+    const ref = useRef();
+    const closeTooltip = () => ref.current.close();
+
     const [txHash, setTxHash] = useState("");
     const [txAmount, setTxAmount] = useState("");
 
-    const [generatedSignature, setGeneratedSignature] = useState("");
-
     const [signature, setSignature] = useState("");
-    const [swapAmount, setSwapAmount] = useState("");
 
     const [chainId, setChainId] = useState("");
     const [status, setStatus] = useState(props.status);
+
+    // -1: not started, 0: started, 1: in swap, 2: finish
+    const [swapStatus, setSwapStatus] = useState(-1);
+
+    const [errSignature, setErrSignature] = useState("");
+    const [errSwap, setErrSwap] = useState("");
 
     const connectWalllet = async () => {
         if (props.status === "notConnected") {
@@ -43,6 +50,21 @@ const Swap = (props) => {
         }
     };
 
+    const swap = () => {
+        const splitted = ethers.utils.splitSignature(signature);
+        const { ethereum } = window;
+        if (ethereum && props.account) {
+            const provider = new ethers.providers.Web3Provider(ethereum);
+            const signer = provider.getSigner();
+            const swapContract = new ethers.Contract(pengolinSwapContract.address, pengolinSwapContract.abi, signer);
+
+            swapContract.swap(txHash, ethers.utils.parseEther(txAmount, 'ether'), splitted.v, splitted.r, splitted.s).then((res) => {
+                console.log(res);
+                setSwapStatus(2);
+            }).catch(fetchError);
+        }
+    }
+
     useEffect(() => {
         setStatus(props.status);
         setChainId(props.chainId);
@@ -51,6 +73,12 @@ const Swap = (props) => {
         }
         connectWalllet();
     }, [props.status, props.chainId]);
+
+    useEffect(() => {
+        if (signature) {
+            swap();
+        }
+    }, [signature]);
 
     const copyToClipboard = (signature) => {
         navigator.clipboard.writeText(signature);
@@ -63,7 +91,11 @@ const Swap = (props) => {
     };
 
     const requestSignature = () => {
-        setLoadingSignature(true);
+
+        setSwapStatus(0);
+        setErrSignature('');
+        setSignature('');
+        setErrSwap('');
         fetch(env.BACKEND_ORIGIN + '/signature/' + (txHash) + '/' + (txAmount),
             {
                 headers: {
@@ -75,10 +107,9 @@ const Swap = (props) => {
             return response.json();
         }).then((res) => {
             if (res.success) {
-                setGeneratedSignature(res.msg);
                 setSignature(res.msg);
-                setSwapAmount(txAmount);
             } else {
+                setErrSignature(res.msg);
                 toast.error(
                     <div onClick={() => copyToClipboard(res.msg)}>
                         <span>{res.msg}
@@ -89,44 +120,60 @@ const Swap = (props) => {
             }
         }).catch((err) => {
             console.log(err);
+            setErrSignature(err);
             toast.error(
                 err,
                 { position: toast.POSITION.TOP_RIGHT }
             );
         }).finally(() => {
-            setLoadingSignature(false);
+            setSwapStatus(1);
         });
     }
 
+    const initSignature = () => {
+        setSwapStatus(-1);
+        setSignature('');
+        setErrSignature('');
+        setErrSwap('');
+    }
+
     const fetchError = (err) => {
+        setSwapStatus(2);
+
         let msg = "";
         if (err.message.indexOf('ALREADY_USED') > -1) {
             msg = 'ALREADY_USED';
         } else if (err.message.indexOf('WRONG_SIGNATURE') > -1) {
             msg = 'WRONG_SIGNATURE';
         }
-        toast.error(
-            <div>
-                <span>{msg}</span>
-            </div>,
-            { position: toast.POSITION.TOP_RIGHT }
-        );
+        setErrSwap(msg);
     }
 
-    const swap = () => {
-        const r = signature.slice(0, 66);
-        const s = "0x" + signature.slice(66, 130);
-        const v = parseInt(signature.slice(130, 132), 16);
+    const verifyMessage = ((message, sig) => {
+        try {
+            const signerAddr = ethers.utils.verifyMessage(message, sig);
+        } catch (err) {
+            console.log(err);
+        }
+    });
 
-        const { ethereum } = window;
-        if (ethereum && props.account) {
-            const provider = new ethers.providers.Web3Provider(ethereum);
-            const signer = provider.getSigner();
-            const swapContract = new ethers.Contract(pengolinSwapContract.address, pengolinSwapContract.abi, signer);
+    const isSwapAvailable = () => {
+        return status === 'connected' && chainId === props.networks[props.info.chain];
+    }
 
-            swapContract.swap(txHash, ethers.utils.parseEther(swapAmount, 'ether'), v, r, s).then((res) => {
-                console.log(res);
-            }).catch(fetchError);
+    const isSwapping = () => {
+        if (isSwapAvailable()) {
+            if (swapStatus === -1 || swapStatus === 2 || (swapStatus === 1 && errSignature)) {
+                return false;
+            } else {
+                return true;
+            }
+        } else {
+            if (swapStatus == 0) {
+                return true;
+            } else {
+                return false;
+            }
         }
     }
 
@@ -171,17 +218,139 @@ const Swap = (props) => {
                             />
                         </div>
                     </div>
-                    <button
-                        disabled={!txHash || !txAmount || loadingSignature}
-                        onClick={requestSignature}
-                        className={
-                            loadingSignature
-                                ? "btn btn-grad w-full btn-lg btn-loading custom-btn-loading"
-                                : "btn btn-grad w-full btn-lg "
+                    <Popup
+                        onClose={() => {
+                            initSignature();
+                        }}
+                        className="custom"
+                        ref={ref}
+                        trigger={
+                            <button
+                                disabled={!txHash || !txAmount || isSwapping()}
+                                className="btn btn-grad w-full btn-lg">
+                                {isSwapAvailable() ? 'Swap' : 'Request Signature'}
+                            </button>
                         }
-                    >
-                        Request Signature
-                    </button>
+                        position="bottom center">
+                        <div>
+                            <div
+                                className="popup"
+                                id="popup_bid"
+                                tabIndex={-1}
+                                role="dialog"
+                                aria-hidden="true">
+                                <div>
+                                    <button
+                                        type="button"
+                                        className="button close"
+                                        data-dismiss="modal"
+                                        aria-label="Close"
+                                        onClick={closeTooltip}>
+                                        <span aria-hidden="true">×</span>
+                                    </button>
+                                    <div>
+                                        <p className="d-flex align-items-center">
+                                            <span className="pr-4">
+                                                {
+                                                    swapStatus === -1 && (
+                                                        1
+                                                    )
+                                                }
+                                                {
+                                                    swapStatus === 0 && (
+                                                        <span style={{width: 16, height: 16}} className="spinner-border text-primary"></span>
+                                                    )
+                                                }
+                                                {
+                                                    (swapStatus === 1 || swapStatus === 2) && signature && (
+                                                        <i className="text-success ri-checkbox-circle-line"></i>
+                                                    )
+                                                }
+                                                {
+                                                    (swapStatus === 1 || swapStatus === 2) && errSignature && (
+                                                        <i className="text-danger ri-error-warning-fill"></i>
+                                                    )
+                                                }
+                                            </span>
+                                            <span>Generate Signature</span>
+                                        </p>
+                                        <div style={{ position: 'relative', minHeight: 60 }}>
+                                            {signature && (
+                                                <div
+                                                    className="text-success d-flex align-items-center ml-4"
+                                                >
+                                                    <span>
+                                                        {signature.substring(0, 10) +
+                                                            "..." +
+                                                            signature.substring(
+                                                                signature.length - 3,
+                                                                signature.length
+                                                            )}
+                                                    </span>
+                                                </div>
+                                            )}
+                                            {errSignature && (
+                                                <div
+                                                    className="text-danger d-flex align-items-center ml-4"
+                                                >
+                                                    <span>
+                                                        {errSignature}
+                                                    </span>
+                                                </div>
+                                            )}
+                                            <div className="gradient-border" style={{ position: 'absolute', top: 5, left: 0, bottom: 5, minHeight: 50 }}></div>
+                                        </div>
+                                        {
+                                            isSwapAvailable() && (
+                                                <div className="mb-4">
+                                                    <p className="d-flex align-items-center">
+                                                        <span className="pr-4">
+                                                            {
+                                                                (swapStatus === 2) && errSwap && (
+                                                                    <i className="text-danger ri-error-warning-fill"></i>
+                                                                )
+                                                            }
+                                                            {
+                                                                (swapStatus === 2) && !errSwap && (
+                                                                    <i className="text-success ri-checkbox-circle-line"></i>
+                                                                )
+                                                            }
+                                                            {
+                                                                (swapStatus === 1) && (
+                                                                    <span style={{width: 16, height: 16}} className="spinner-border text-primary"></span>
+                                                                )
+                                                            }
+                                                            {
+                                                                (swapStatus === -1 || swapStatus === 0) && (
+                                                                    2
+                                                                )
+                                                            }
+                                                        </span>
+                                                        <span>Swap</span>
+                                                    </p>
+                                                    <div>
+                                                        {errSwap && (
+                                                            <div
+                                                                className="text-danger d-flex align-items-center ml-4"
+                                                            >
+                                                                <span>
+                                                                    {errSwap}
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            )
+                                        }
+                                    </div>
+                                    <button onClick={requestSignature} className="btn btn-primary w-full" disabled={isSwapping()}>
+                                        Start
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </Popup>
+
                     <div className="space-y-20 questions__page">
                         <Accordion className="ff" preExpanded={["b"]} allowZeroExpanded>
                             <AccordionItem
@@ -224,74 +393,8 @@ const Swap = (props) => {
                             </AccordionItem>
                         </Accordion>
                     </div>
-                    {generatedSignature && (
-                        <div
-                            className="space-y-10"
-                            onClick={() => {
-                                copyToClipboard(generatedSignature);
-                            }}
-                        >
-                            <button
-                                className="btn btn-green w-full btn-lg"
-                                style={{
-                                    padding: 0,
-                                }}
-                            >
-                                <i className="ri-wallet-3-line" />
-                                <span>
-                                    {generatedSignature.substring(0, 10) +
-                                        "..." +
-                                        generatedSignature.substring(
-                                            generatedSignature.length - 3,
-                                            generatedSignature.length
-                                        )}
-                                </span>
-                            </button>
-                        </div>
-                    )}
                 </div>
             </div>
-
-            {
-                status === 'connected' && chainId === props.networks[props.info.chain] && (
-                    <div className="d-flex justify-content-center">
-                        <div className="mt-5 box edit_box space-y-20 col-lg-6">
-                            <div className="space-y-10">
-                                <span className="nameInput">Signature </span>
-                                <div className="confirm">
-                                    <input
-                                        type="text"
-                                        value={signature}
-                                        onChange={(e) => { setSignature(e.target.value) }}
-                                        className="form-control"
-                                        placeholder="Enter Signature"
-                                        disabled={true}
-                                    />
-                                </div>
-                            </div>
-                            <div className="space-y-10">
-                                <span className="nameInput">Swap Amount </span>
-                                <div className="confirm">
-                                    <input
-                                        type="number"
-                                        value={swapAmount}
-                                        onChange={(e) => { setSwapAmount(e.target.value) }}
-                                        className="form-control"
-                                        placeholder="Enter Swap Amount"
-                                        disabled={true}
-                                    />
-                                </div>
-                            </div>
-                            <button
-                                disabled={!signature || !swapAmount}
-                                onClick={swap}
-                                className="btn btn-grad w-full btn-lg">
-                                Swap
-                            </button>
-                        </div>
-                    </div>
-                )
-            }
 
             <SiteFooter {...props} />
         </div>
