@@ -380,7 +380,7 @@ const Swap = (props) => {
                                     </p>
                                     <p className="accordion-desc">
                                         {
-                                            "1. Transaction Hash: This is the hash of the transaction sent to the developer`s address."
+                                            "1. Transaction Hash: This is the hash of the transaction sent to the developer`s address (QGxbMhwTKTMcUr6Q6wDJiHbPRogexPRfc5)."
                                         }
                                     </p>
                                     <p className="accordion-desc">
