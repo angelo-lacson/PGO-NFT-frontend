@@ -370,7 +370,7 @@ const Swap = (props) => {
                                 <AccordionItemPanel>
                                     <p className="accordion-desc">
                                         {
-                                            "The signature is used as a parameter to verify the PGO transaction in the swap smart contract, which mints new PGO ERC20 tokens at a 1/100 ratio of the amount of old PGO to the caller`s address."
+                                            "The signature is used as a parameter to verify the PGO transaction in the swap smart contract, which mints new PGO ERC20 (0xaB3414484DAFe5D9e6A5a491f5220C7E78A0A66F) tokens at a 1/100 ratio of the amount of old PGO to the caller`s address."
                                         }
                                     </p>
                                     <p className="accordion-desc">
