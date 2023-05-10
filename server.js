@@ -7,10 +7,14 @@ const cors = require("cors");
 const request = require('request');
 const pengolinSwap = require('./src/contract/pengolinswap.json');
 var ethers = require('ethers');
+const bodyParser = require('body-parser');
 
 let corsOptions = {
     origin: process.env.FRONT_ORIGIN.split(' ')
 };
+
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 
 app.use(cors(corsOptions));
 
@@ -30,9 +34,101 @@ app.get('/arts/:artType/:tokenId', (req, res) => {
     }
 });
 
-app.get('/signature/:txHash/:txAmount', (req, res) => {
+const fetchTransaction = (res, txHash) => {
+    const api = 'https://blockexplorer.pengolincoin.xyz/api/getrawtransaction?txid=' + txHash + '&decrypt=1';
+
+    request(api, function (error, response, body) {
+        if (error) {
+            res.send({ 'success': false, 'msg': error });
+            return;
+        }
+        if (response && response.statusCode === 200 && body.indexOf('There was an error. Check your console') === -1) {
+            try {
+                body = JSON.parse(body);
+                const confirmations = body.confirmations;
+                if (confirmations < 3) {
+                    res.send({ 'success': false, 'msg': 'Transaction is not confirmed yet' });
+                    return;
+                }
+
+                const vouts = body.vout;
+                if(!vouts && vouts.length < 1) {
+                    res.send({
+                        'success': false, 'msg': 'Invalid Transaction Hash'
+                    });
+                    return;    
+                }
+                let address;
+                for (let index = 0; index < vouts.length; index++) {
+                    const vout = vouts[index];
+                    if (vout.scriptPubKey && vout.scriptPubKey.addresses && vout.scriptPubKey.addresses.length > 0) {
+                        address = vout.scriptPubKey.addresses[0];
+                        break;
+                    }
+                }
+                if(address) {
+                    res.send({
+                        'success': true, 'address': address
+                    });
+                } else {
+                    res.send({
+                        'success': false, 'msg': 'Invalid Transaction Hash'
+                    });
+                }
+            } catch (error) {
+                console.log(error);
+                res.send({
+                    'success': false, 'msg': 'Invalid Transaction Hash'
+                });
+            }
+        } else {
+            res.send({ 'success': false, 'msg': 'Invalid Transaction Hash' });
+        }
+    });
+}
+
+app.get('/address/:txHash', (req, res) => {
     const txHash = req.params.txHash;
-    const txAmount = req.params.txAmount;
+    const api = 'https://blockexplorer.pengolincoin.xyz/api/getrawtransaction?txid=' + txHash + '&decrypt=1';
+    request(api, function (error, response, body) {
+        if (error) {
+            res.send({ 'success': false, 'msg': error });
+            return;
+        }
+        if (response && response.statusCode === 200 && body.indexOf('There was an error. Check your console') === -1) {
+            try {
+                body = JSON.parse(body);
+                const confirmations = body.confirmations;
+                if (confirmations < 3) {
+                    res.send({ 'success': false, 'msg': 'Transaction is not confirmed yet' });
+                    return;
+                }
+                if (!body.vin || body.vin.length < 1) {
+                    res.send({
+                        'success': false, 'msg': 'Invalid Transaction Hash'
+                    });    
+                    return;
+                }
+                const txId = body.vin[0].txid;
+                fetchTransaction(res, txId);
+                return;
+            } catch (error) {
+                console.log(error);
+                res.send({
+                    'success': false, 'msg': 'Invalid Transaction Hash'
+                });
+            }
+        } else {
+            res.send({ 'success': false, 'msg': 'Invalid Transaction Hash' });
+        }
+    });
+});
+
+app.post('/signature', (req, res) => {
+    const txHash = req.body.txHash;
+    const txAmount = req.body.txAmount;
+    const msgHash = req.body.msgHash;
+    const txAddress = req.body.txAddress;
 
     const api = 'https://blockexplorer.pengolincoin.xyz/api/getrawtransaction?txid=' + txHash + '&decrypt=1';
     request(api, function (error, response, body) {
@@ -54,18 +150,64 @@ app.get('/signature/:txHash/:txAmount', (req, res) => {
                     return;
                 }
 
-                const provider = new ethers.providers.InfuraProvider(process.env.CHAIN, process.env.INFRA_KEY);
-                const nftContract = new ethers.Contract(pengolinSwap.address, pengolinSwap.abi, provider);
-                
-                nftContract.getMessageHash(txHash, ethers.utils.parseEther(txAmount, 'ether')).then((response) => {
-                    let wallet = new ethers.Wallet(process.env.SIGNATURE_PRIVATE_KEY);
-                    wallet.signMessage(ethers.utils.arrayify(response)).then((signature) => {
-                        res.send({ 'success': true, 'msg': signature, 'hash': response });
-                    }).catch((err) => {
+                const options = {
+                    url: 'http://23.88.100.234:33002/',
+                    method: 'POST',
+                    auth: {
+                        user: 'ldlrjvrqplnzeik',
+                        pass: 'wmbsdcxxbulyfnntpydrjllvvtpwnfb'
+                    },
+                    headers: {
+                        'Content-Type': 'text/plain'
+                    },
+                    body: JSON.stringify({
+                        jsonrpc: '1.0',
+                        id: 'curltest',
+                        method: 'verifymessage',
+                        params: [
+                            txAddress,
+                            msgHash,
+                            'pengolinswap'
+                        ]
+                    })
+                };
+
+                request(options, (err, res1, bod) => {
+                    if (err) {
                         res.send({ 'success': false, 'msg': err });
-                    });
-                }).catch((err) => {
-                }).finally(() => {
+                        return;
+                    } else {
+                        bod = JSON.parse(bod);
+                        console.log(bod);
+                        if (!bod.result) {
+                            res.send({ 'success': false, 'msg': 'You are not the owner of the address' });
+                            return;
+                        }
+
+                        let provider;
+                        if (process.env.CHAIN == 'bscTestnet') {
+                            const bscTestnetRpcUrl = 'https://data-seed-prebsc-1-s1.binance.org:8545';
+                            provider = new ethers.providers.JsonRpcProvider(bscTestnetRpcUrl);
+                        } else if (process.env.CHAIN == 'bscMainnet') {
+                            const bscTestnetRpcUrl = 'https://bsc-dataseed.binance.org';
+                            provider = new ethers.providers.JsonRpcProvider(bscTestnetRpcUrl);
+                        } else {
+                            provider = new ethers.providers.InfuraProvider(process.env.CHAIN, process.env.INFRA_KEY);
+                        }
+
+                        const nftContract = new ethers.Contract(pengolinSwap.address, pengolinSwap.abi, provider);
+
+                        nftContract.getMessageHash(txHash, ethers.utils.parseEther(txAmount, 'ether')).then((response) => {
+                            let wallet = new ethers.Wallet(process.env.SIGNATURE_PRIVATE_KEY);
+                            wallet.signMessage(ethers.utils.arrayify(response)).then((signature) => {
+                                res.send({ 'success': true, 'msg': signature, 'hash': response });
+                            }).catch((err) => {
+                                res.send({ 'success': false, 'msg': err });
+                            });
+                        }).catch((err) => {
+                        }).finally(() => {
+                        });
+                    }
                 });
 
             } catch (error) {

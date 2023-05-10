@@ -99,7 +99,7 @@ function CardMarketplace(props) {
                           Price:
                           <span
                             className="color_green txt_sm">
-                            {ethers.utils.formatEther(ethers.BigNumber.from(val.price.toString()))} ETH
+                            {ethers.utils.formatEther(ethers.BigNumber.from(val.price.toString()))} BNB
                           </span>
                         </p>
                       </Link>

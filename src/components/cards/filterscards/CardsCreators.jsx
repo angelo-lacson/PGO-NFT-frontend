@@ -144,7 +144,7 @@ function CardsCreators(props) {
                     {'Price' + ' : '}
                     <span
                       className="color_green txt_sm">
-                      {ethers.utils.formatEther(ethers.BigNumber.from((mintQty * mainPrice).toString()))} ETH
+                      {ethers.utils.formatEther(ethers.BigNumber.from((mintQty * mainPrice).toString()))} BNB
                     </span>
                   </p>
                   <div className="hr" />
@@ -230,7 +230,7 @@ function CardsCreators(props) {
                         Price:
                         <span
                           className="color_green txt_sm">
-                          {ethers.utils.formatEther(ethers.BigNumber.from(val.price.toString()))} ETH
+                          {ethers.utils.formatEther(ethers.BigNumber.from(val.price.toString()))} BNB
                         </span>
                       </p>
                     </Link>

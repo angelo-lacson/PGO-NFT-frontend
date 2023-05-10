@@ -138,7 +138,7 @@ function Hero3() {
                           </p>
                         </Link>
                         <div className="space-x-3">
-                          <p className="color_green txt_sm">{val.price} ETH</p>
+                          <p className="color_green txt_sm">{val.price} BNB</p>
                         </div>
                       </div>
                     </div>
@@ -321,7 +321,7 @@ function Hero3() {
                             <span
                               className="color_green txt_xs
                                                         text-right">
-                              {val.price} ETH
+                              {val.price} BNB
                             </span>
                           </div>
                         </div>

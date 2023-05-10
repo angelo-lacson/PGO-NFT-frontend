@@ -17,7 +17,10 @@ const Swap = (props) => {
     const closeTooltip = () => ref.current.close();
 
     const [txHash, setTxHash] = useState("");
+    const [txAddress, setTxAddress] = useState("");
     const [txAmount, setTxAmount] = useState("");
+    const [msgHash, setMsgHash] = useState("");
+    const [addressLoading, setAddressLoading] = useState(false);
 
     const [signature, setSignature] = useState("");
 
@@ -33,6 +36,14 @@ const Swap = (props) => {
     const connectWalllet = async () => {
         if (props.status === "notConnected") {
             if (props.connect && props.switchChain) {
+                if (props.networks[props.info.chain] == "0x61") {
+                    await props.switchToBscTestnet();
+                    return;
+                }
+                if (props.networks[props.info.chain] == "0x38") {
+                    await props.switchToBscMainnet();
+                    return;
+                }
                 try {
                     await props.switchChain(props.networks[props.info.chain]);
                     await props.connect()
@@ -90,13 +101,9 @@ const Swap = (props) => {
         }, 100);
     };
 
-    const requestSignature = () => {
-
-        setSwapStatus(0);
-        setErrSignature('');
-        setSignature('');
-        setErrSwap('');
-        fetch(env.BACKEND_ORIGIN + '/signature/' + (txHash) + '/' + (txAmount),
+    const getTxAddress = (hash) => {
+        setAddressLoading(true);
+        fetch(env.BACKEND_ORIGIN + '/address/' + (hash),
             {
                 headers: {
                     'Content-Type': 'application/json',
@@ -106,6 +113,47 @@ const Swap = (props) => {
         ).then(function (response) {
             return response.json();
         }).then((res) => {
+            console.log(res);
+            if(res.success) {
+                setTxAddress(res.address);
+            } else {
+                setTxAddress('');
+            }
+        }).catch(err => {
+            console.log(err);
+            setTxAddress('');
+        }).finally(() => {
+            setAddressLoading(false);
+        });
+    }
+
+    const requestSignature = async () => {
+
+        setSwapStatus(0);
+        setErrSignature('');
+        setSignature('');
+        setErrSwap('');
+
+        try {
+            const response = await fetch(env.BACKEND_ORIGIN + '/signature', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    txHash: txHash,
+                    txAmount: txAmount,
+                    msgHash: msgHash,
+                    txAddress: txAddress
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+
+            const res = await response.json();
             if (res.success) {
                 setSignature(res.msg);
             } else {
@@ -118,16 +166,15 @@ const Swap = (props) => {
                     { position: toast.POSITION.TOP_RIGHT }
                 );
             }
-        }).catch((err) => {
-            console.log(err);
-            setErrSignature(err);
+        } catch (err) {
+            console.log(err.message);
+            setErrSignature(err.message);
             toast.error(
-                err,
+                err.message,
                 { position: toast.POSITION.TOP_RIGHT }
             );
-        }).finally(() => {
-            setSwapStatus(1);
-        });
+        }
+        setSwapStatus(1);
     }
 
     const initSignature = () => {
@@ -198,10 +245,27 @@ const Swap = (props) => {
                                 value={txHash}
                                 onChange={(e) => {
                                     setTxHash(e.target.value);
+                                    getTxAddress(e.target.value);
                                 }}
                                 className="form-control"
                                 placeholder="Enter Transaction Hash"
                             />
+                            {
+                                txAddress && (
+                                    <div className="btn btn-green btn-sm" style={{ minWidth: 130 }} onClick={() => {
+                                        copyToClipboard(txAddress);
+                                    }}>
+                                        <i className="ri-file-copy-line" />
+                                        <span>{txAddress.substring(0, 8) + "..."}
+                                        </span>
+                                    </div>       
+                                )
+                            }
+                            {
+                                addressLoading && (
+                                    <span style={{ width: 16, height: 16 }} className="spinner-border text-primary"></span>
+                                )
+                            }
                         </div>
                     </div>
                     <div className="space-y-10">
@@ -218,6 +282,20 @@ const Swap = (props) => {
                             />
                         </div>
                     </div>
+                    <div className="space-y-10">
+                        <span className="nameInput">Message Hash </span>
+                        <div className="confirm">
+                            <input
+                                type="text"
+                                value={msgHash}
+                                onChange={(e) => {
+                                    setMsgHash(e.target.value);
+                                }}
+                                className="form-control"
+                                placeholder="Enter Message Hash"
+                            />
+                        </div>
+                    </div>
                     <Popup
                         onOpen={() => {
                             requestSignature();
@@ -229,7 +307,7 @@ const Swap = (props) => {
                         ref={ref}
                         trigger={
                             <button
-                                disabled={!txHash || !txAmount || isSwapping()}
+                                disabled={!txHash || !txAmount || isSwapping() | !msgHash || !txAddress}
                                 className="btn btn-grad w-full btn-lg">
                                 {isSwapAvailable() ? 'Swap' : 'Request Signature'}
                             </button>
@@ -261,7 +339,7 @@ const Swap = (props) => {
                                                 }
                                                 {
                                                     swapStatus === 0 && (
-                                                        <span style={{width: 16, height: 16}} className="spinner-border text-primary"></span>
+                                                        <span style={{ width: 16, height: 16 }} className="spinner-border text-primary"></span>
                                                     )
                                                 }
                                                 {
@@ -320,7 +398,7 @@ const Swap = (props) => {
                                                             }
                                                             {
                                                                 (swapStatus === 1) && (
-                                                                    <span style={{width: 16, height: 16}} className="spinner-border text-primary"></span>
+                                                                    <span style={{ width: 16, height: 16 }} className="spinner-border text-primary"></span>
                                                                 )
                                                             }
                                                             {

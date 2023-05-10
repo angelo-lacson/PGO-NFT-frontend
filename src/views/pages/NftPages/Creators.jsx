@@ -67,7 +67,7 @@ const Creators = () => {
                     </Link>
                     <span className="sales color_text">
                       {val.sales} sales on
-                      {val.price} ETH
+                      {val.price} BNB
                     </span>
                   </div>
                 </div>

@@ -89,7 +89,7 @@ function CardMarketMemes() {
                         <span
                           className="color_green
                                                 txt_sm">
-                          {val.price} ETH
+                          {val.price} BNB
                         </span>
                       </p>
                     </Link>

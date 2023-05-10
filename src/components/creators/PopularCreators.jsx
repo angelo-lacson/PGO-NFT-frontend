@@ -94,7 +94,7 @@ function PopularCreators() {
                             </p>
                           </Link>
                           <span className="price color_green">
-                            {val.price} ETH
+                            {val.price} BNB
                           </span>
                         </div>
                       </div>

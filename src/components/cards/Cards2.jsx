@@ -276,7 +276,7 @@ function Cards2() {
                           </div>
                         </div>
                         <Link to="#" className="space-x-3">
-                          <p className="color_green txt_sm">{val.price} ETH</p>
+                          <p className="color_green txt_sm">{val.price} BNB</p>
                         </Link>
                       </div>
                     </div>

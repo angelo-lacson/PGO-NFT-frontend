@@ -39,7 +39,8 @@ function App() {
     binanceSmartChain: "0x38", // 56
     avalanche: "0xa86a", // 43114
     cronos: "0x19", // 25
-    fantom: "0xfa" // 250
+    fantom: "0xfa", // 250
+    bscTestnet: "0x61" // 97
   }
 
   const TOKENINFO = {
@@ -49,6 +50,56 @@ function App() {
     net: env.NET,
     explorer: env.EXPLORER
   };
+
+  async function switchToBscMainnet() {
+    try {
+      // Define the BSC Mainnet configuration
+      const bscMainnetConfig = {
+        chainId: '0x38', // 56 in hexadecimal
+        chainName: 'Binance Smart Chain',
+        nativeCurrency: {
+          name: 'BNB',
+          symbol: 'BNB',
+          decimals: 18,
+        },
+        rpcUrls: ['https://bsc-dataseed.binance.org/'],
+        blockExplorerUrls: ['https://bscscan.com'],
+      };
+
+      // Request the user to switch to BSC Mainnet
+      await window.ethereum.request({
+        method: 'wallet_addEthereumChain',
+        params: [bscMainnetConfig],
+      });
+    } catch (error) {
+      console.error('Error switching to BSC Mainnet:', error);
+    }
+  }
+
+  async function switchToBscTestnet() {
+    try {
+      // Define the BSC Testnet configuration
+      const bscTestnetConfig = {
+        chainId: '0x61', // 97 in hexadecimal
+        chainName: 'Binance Smart Chain Testnet',
+        nativeCurrency: {
+          name: 'BNB',
+          symbol: 'BNB',
+          decimals: 18,
+        },
+        rpcUrls: ['https://data-seed-prebsc-1-s1.binance.org:8545/'],
+        blockExplorerUrls: ['https://testnet.bscscan.com'],
+      };
+
+      // Request the user to switch to BSC Testnet
+      await window.ethereum.request({
+        method: 'wallet_addEthereumChain',
+        params: [bscTestnetConfig],
+      });
+    } catch (error) {
+      console.error('Error switching to BSC Testnet:', error);
+    }
+  }
 
   const { status, connect, switchChain, addChain } = useMetaMask();
 
@@ -62,7 +113,7 @@ function App() {
     );
   }
 
-  return <ConnectedApp networks={networks} info={TOKENINFO} switchChain={switchChain} addChain={addChain} status={status} />
+  return <ConnectedApp networks={networks} info={TOKENINFO} switchToBscMainnet={switchToBscMainnet} switchToBscTestnet={switchToBscTestnet} switchChain={switchChain} addChain={addChain} status={status} />
 }
 
 export default App;

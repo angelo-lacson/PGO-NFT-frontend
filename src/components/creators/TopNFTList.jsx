@@ -59,7 +59,17 @@ export default function TopNFTList(props) {
   };
 
   const fetchSmartContract = () => {
-    const provider = new ethers.providers.InfuraProvider(env.CHAIN, env.INFRA_KEY);
+    new ethers.providers.JsonRpcProvider()
+    let provider;
+    if (env.CHAIN == 'bscTestnet') {
+      const bscTestnetRpcUrl = 'https://data-seed-prebsc-1-s1.binance.org:8545';
+      provider = new ethers.providers.JsonRpcProvider(bscTestnetRpcUrl);
+    } else if (env.CHAIN == 'bscMainnet') {
+      const bscTestnetRpcUrl = 'https://bsc-dataseed.binance.org';
+      provider = new ethers.providers.JsonRpcProvider(bscTestnetRpcUrl);
+    } else {
+      provider = new ethers.providers.InfuraProvider(env.CHAIN, env.INFRA_KEY);
+    }
     const nftContract = new ethers.Contract(contract.address, contract.abi, provider);
     let promises = [nftContract.minted(), nftContract.price(), nftContract.maxSupply()];
     Promise.all(promises).then((res) => {
