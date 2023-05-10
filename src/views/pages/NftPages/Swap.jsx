@@ -219,6 +219,9 @@ const Swap = (props) => {
                         </div>
                     </div>
                     <Popup
+                        onOpen={() => {
+                            requestSignature();
+                        }}
                         onClose={() => {
                             initSignature();
                         }}
@@ -343,9 +346,6 @@ const Swap = (props) => {
                                             )
                                         }
                                     </div>
-                                    <button onClick={requestSignature} className="btn btn-primary w-full" disabled={isSwapping()}>
-                                        Start
-                                    </button>
                                 </div>
                             </div>
                         </div>
