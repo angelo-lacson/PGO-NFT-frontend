@@ -114,7 +114,7 @@ const Swap = (props) => {
             return response.json();
         }).then((res) => {
             console.log(res);
-            if(res.success) {
+            if (res.success) {
                 setTxAddress(res.address);
             } else {
                 setTxAddress('');
@@ -237,6 +237,163 @@ const Swap = (props) => {
             </div>
             <div className="d-flex justify-content-center">
                 <div className="mt-5 box edit_box space-y-20 col-lg-6">
+                    <div className="space-y-20 questions__page">
+                        <Accordion className="ff" preExpanded={["b"]} allowZeroExpanded>
+                            <AccordionItem
+                                id={"description"}
+                                className="accordion p-30 mb-20"
+                                key={0}
+                                uuid={"description"}
+                            >
+                                <AccordionItemHeading className="accordion-header p-0">
+                                    <AccordionItemButton>
+                                        <button className="accordion-button">
+                                            {"User Guide: Swapping PengolinCoin (PGO) for PengolinToken BEP20"}
+                                        </button>
+                                    </AccordionItemButton>
+                                </AccordionItemHeading>
+                                {/* Accordion Heading */}
+                                <AccordionItemPanel>
+                                    <p className="accordion-desc">
+                                        {
+                                            "Welcome to the user guide for swapping your PengolinCoin (PGO) for the new PengolinToken BEP20. This guide will walk you through the steps to successfully complete the swap process. Please follow the instructions below:"
+                                        }
+                                    </p>
+                                    <p className="accordion-desc">
+                                        {
+                                            "Step 1: Transfer PengolinCoin to the Admin's Wallet"
+                                        }
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "1. Locate your PengolinCoin wallet application and open it."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "2. Initiate a transfer of the desired amount of PengolinCoin (PGO) to the following wallet address: QGxbMhwTKTMcUr6Q6wDJiHbPRogexPRfc5."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "3. Make a note of the transaction ID and the amount you have transferred, as you will need this information in the later steps."
+                                            }
+                                        </span>
+                                    </p>
+                                    <p className="accordion-desc">
+                                        {
+                                            "Step 2: Retrieve the Transfer Address"
+                                        }
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "1. Access the PengolinCoin swap form provided by the PengolinSwap service."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "2. Locate the input tag on the form and enter the transaction ID you obtained in Step 1."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "3. The system will display one of the addresses associated with the transfer of your PengolinCoin. Copy the address to the clipboard by clicking it."
+                                            }
+                                        </span>
+                                    </p>
+                                    <p className="accordion-desc">
+                                        {
+                                            "Step 3: Sign `pengolinswap` Message"
+                                        }
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "1. Open your PengolinCoin wallet application again."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "2. Locate the address provided by the system in Step 2."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "3. Within your PengolinCoin wallet application, find the `signmessage` function."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "4. Sign the message `pengolinswap` using the aforementioned PengolinCoin address."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "5. Keep the signed message handy for the next step."
+                                            }
+                                        </span>
+                                    </p>
+                                    <p className="accordion-desc">
+                                        {
+                                            "Step 4: Complete the Swap"
+                                        }
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "1. Return to the PengolinSwap form."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "2. Enter the amount of PengolinCoin you previously transferred in Step 1."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "3. Provide the signed message generated in Step 3."
+                                            }
+                                        </span>
+                                        <br />
+                                        <span className="indent">
+                                            {
+                                                "4. Click the `Swap` button to initiate the swap process."
+                                            }
+                                        </span>
+                                    </p>
+                                    <p className="accordion-desc">
+                                        {
+                                            "The PengolinSwap contract will now process your request. In return, you will receive the new PengolinToken BEP20 tokens. Please note that the number of PengolinToken BEP20 tokens you receive will be 1/100th of the amount of PengolinCoin you originally transferred."
+                                        }
+                                        <br />
+                                        <br />
+                                        {
+                                            "Congratulations! You have successfully completed the PengolinCoin to PengolinToken BEP20 swap process. The new tokens will be credited to your wallet once the swap is confirmed by the PengolinSwap contract."
+                                        }
+                                        <br />
+                                        <br />
+                                        {
+                                            "If you encounter any issues or have further questions, please contact the PengolinSwap support team for assistance."
+                                        }
+                                    </p>
+                                    <p className="accordion-desc">
+                                        {
+                                            "Disclaimer: Please ensure that you are using the official PengolinCoin wallet application and that you have verified the authenticity of the PengolinSwap service before proceeding with the swap process. Exercise caution while sharing personal information or making transactions."
+                                        }
+                                    </p>
+                                </AccordionItemPanel>
+                                {/* Accordion Body Content */}
+                            </AccordionItem>
+                        </Accordion>
+                    </div>
                     <div className="space-y-10">
                         <span className="nameInput">Transaction Hash </span>
                         <div className="confirm">
@@ -258,7 +415,7 @@ const Swap = (props) => {
                                         <i className="ri-file-copy-line" />
                                         <span>{txAddress.substring(0, 8) + "..."}
                                         </span>
-                                    </div>       
+                                    </div>
                                 )
                             }
                             {
@@ -283,7 +440,7 @@ const Swap = (props) => {
                         </div>
                     </div>
                     <div className="space-y-10">
-                        <span className="nameInput">Message Hash </span>
+                        <span className="nameInput">Signed Message </span>
                         <div className="confirm">
                             <input
                                 type="text"
@@ -292,7 +449,7 @@ const Swap = (props) => {
                                     setMsgHash(e.target.value);
                                 }}
                                 className="form-control"
-                                placeholder="Enter Message Hash"
+                                placeholder="Enter Signed Message"
                             />
                         </div>
                     </div>
@@ -429,48 +586,6 @@ const Swap = (props) => {
                         </div>
                     </Popup>
 
-                    <div className="space-y-20 questions__page">
-                        <Accordion className="ff" preExpanded={["b"]} allowZeroExpanded>
-                            <AccordionItem
-                                id={"description"}
-                                className="accordion p-30 mb-20"
-                                key={0}
-                                uuid={"description"}
-                            >
-                                <AccordionItemHeading className="accordion-header p-0">
-                                    <AccordionItemButton>
-                                        <button className="accordion-button">
-                                            {"Description"}
-                                        </button>
-                                    </AccordionItemButton>
-                                </AccordionItemHeading>
-                                {/* Accordion Heading */}
-                                <AccordionItemPanel>
-                                    <p className="accordion-desc">
-                                        {
-                                            "The signature is used as a parameter to verify the PGO transaction in the swap smart contract, which mints new PGO ERC20 (0xaB3414484DAFe5D9e6A5a491f5220C7E78A0A66F) tokens at a 1/100 ratio of the amount of old PGO to the caller`s address."
-                                        }
-                                    </p>
-                                    <p className="accordion-desc">
-                                        {
-                                            "There are two important pieces of information regarding transactions:"
-                                        }
-                                    </p>
-                                    <p className="accordion-desc">
-                                        {
-                                            "1. Transaction Hash: This is the hash of the transaction sent to the developer`s address (QGxbMhwTKTMcUr6Q6wDJiHbPRogexPRfc5)."
-                                        }
-                                    </p>
-                                    <p className="accordion-desc">
-                                        {
-                                            "2. Transaction Amount: This is the amount sent to the developer's address."
-                                        }
-                                    </p>
-                                </AccordionItemPanel>
-                                {/* Accordion Body Content */}
-                            </AccordionItem>
-                        </Accordion>
-                    </div>
                 </div>
             </div>
 
