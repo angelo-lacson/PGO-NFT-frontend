@@ -105,15 +105,31 @@ app.get('/address/:txHash', (req, res) => {
                     res.send({ 'success': false, 'msg': 'Transaction is not confirmed yet' });
                     return;
                 }
-                if (!body.vin || body.vin.length < 1) {
+                const vouts = body.vout;
+                if (!vouts && vouts.length < 1) {
                     res.send({
                         'success': false, 'msg': 'Invalid Transaction Hash'
-                    });    
+                    });
                     return;
                 }
-                const txId = body.vin[0].txid;
-                fetchTransaction(res, txId);
-                return;
+                for (let index = 0; index < vouts.length; index++) {
+                    const vout = vouts[index];
+                    if (vout.scriptPubKey.addresses && vout.scriptPubKey.addresses.length > 0) {
+                        let address = vout.scriptPubKey.addresses[0];
+                        if (address.toLowerCase() !== process.env.TARGET_PGO_ADDRESS.toLowerCase()) {
+                            res.send({
+                                'success': true, 'address': address
+                            });
+                            return;
+                        }
+                    }
+                }
+                // const txId = body.vin[0].txid;
+                // fetchTransaction(res, txId);
+
+                res.send({
+                    'success': false, 'msg': 'Invalid Transaction Hash'
+                });
             } catch (error) {
                 console.log(error);
                 res.send({

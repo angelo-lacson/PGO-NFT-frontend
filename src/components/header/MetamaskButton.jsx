@@ -87,7 +87,7 @@ const MetamaskButton = (props) => {
                     return (
                         <div className="btn btn-grad btn-sm" style={{ minWidth: 130 }} onClick={() => switchNetwork()}>
                             <i className="ri-wallet-3-line" />
-                            <span>{"Wrong NetWork"}</span>
+                            <span>{"Switch NetWork"}</span>
                         </div>
                     );
                 }
