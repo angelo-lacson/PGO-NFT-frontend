@@ -59,12 +59,14 @@ const fetchTransaction = (res, txHash) => {
                     return;    
                 }
                 let address;
-                for (let index = 0; index < vouts.length; index++) {
-                    const vout = vouts[index];
-                    if (vout.scriptPubKey && vout.scriptPubKey.addresses && vout.scriptPubKey.addresses.length > 0) {
-                        address = vout.scriptPubKey.addresses[0];
-                        break;
-                    }
+                try {
+                    address = vouts[1].scriptPubKey.addresses[0];
+                } catch (error) {
+                    console.log(error);
+                    res.send({
+                        'success': false, 'msg': 'Invalid Transaction Hash'
+                    });
+                    return;
                 }
                 if(address) {
                     res.send({
