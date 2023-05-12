@@ -137,17 +137,17 @@ const MetamaskButton = (props) => {
     const connectWalllet = async () => {
         if (status === "notConnected") {
             if (props.connect && props.switchChain) {
-                if (props.networks[props.info.chain] == "0x61") {
-                    await props.switchToBscTestnet();
-                    return;
-                }
-                if (props.networks[props.info.chain] == "0x38") {
-                    await props.switchToBscMainnet();
-                    return;
-                }
                 try {
-                    await props.switchChain(props.networks[props.info.chain]);
                     await props.connect();
+                    if (props.networks[props.info.chain] == "0x61") {
+                        await props.switchToBscTestnet();
+                        return;
+                    }
+                    if (props.networks[props.info.chain] == "0x38") {
+                        await props.switchToBscMainnet();
+                        return;
+                    }
+                    await props.switchChain(props.networks[props.info.chain]);
                 } catch (error) {
                     console.log(error);
                     toast.error(

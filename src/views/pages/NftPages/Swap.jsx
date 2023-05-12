@@ -36,17 +36,18 @@ const Swap = (props) => {
     const connectWalllet = async () => {
         if (props.status === "notConnected") {
             if (props.connect && props.switchChain) {
-                if (props.networks[props.info.chain] == "0x61") {
-                    await props.switchToBscTestnet();
-                    return;
-                }
-                if (props.networks[props.info.chain] == "0x38") {
-                    await props.switchToBscMainnet();
-                    return;
-                }
+                
                 try {
+                    await props.connect();
+                    if (props.networks[props.info.chain] == "0x61") {
+                        await props.switchToBscTestnet();
+                        return;
+                    }
+                    if (props.networks[props.info.chain] == "0x38") {
+                        await props.switchToBscMainnet();
+                        return;
+                    }
                     await props.switchChain(props.networks[props.info.chain]);
-                    await props.connect()
                 } catch (error) {
                     console.log(error);
                     rejected = true;

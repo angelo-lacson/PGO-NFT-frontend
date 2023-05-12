@@ -77,6 +77,7 @@ function App() {
   }
 
   async function switchToBscTestnet() {
+    console.log('================');
     try {
       // Define the BSC Testnet configuration
       const bscTestnetConfig = {
@@ -107,7 +108,7 @@ function App() {
     return (
       <React.StrictMode>
         <div className="App overflow-hidden">
-          <Router networks={networks} info={TOKENINFO} status={status} connect={connect} switchChain={switchChain} addChain={addChain} />
+          <Router networks={networks} info={TOKENINFO} switchToBscMainnet={switchToBscMainnet} switchToBscTestnet={switchToBscTestnet} status={status} connect={connect} switchChain={switchChain} addChain={addChain} />
         </div>
       </React.StrictMode>
     );
