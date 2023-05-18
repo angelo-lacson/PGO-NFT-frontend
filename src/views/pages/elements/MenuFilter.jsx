@@ -7,7 +7,7 @@ function MenuFilter() {
         <li className="d-flex switch_item">
           <input type="checkbox" id="switch1" />
           <label htmlFor="switch1">Toggle</label>
-          <span className="ml-10"> Has list price </span>
+          <span className="ml-10"> Minted Already </span>
         </li>
         <li className="d-flex switch_item">
           <input type="checkbox" id="switch2" defaultChecked />

@@ -40,7 +40,7 @@ function MenuCategoriesMarket(props) {
                               </Tab>
                               <Tab className="switch_item">
                                 <span className="btn btn-white btn-sm">
-                                  Has list price
+                                  Minted Already
                                 </span>
                               </Tab>
                               <Tab className="switch_item">
