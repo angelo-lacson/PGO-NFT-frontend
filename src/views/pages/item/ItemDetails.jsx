@@ -320,7 +320,7 @@ const ItemDetails = (props) => {
                 </div>
                 {
                   nft?.index < minted && (
-                    <Link style={{ minWidth: 130 }} className="btn btn-sm btn-primary" to={{ pathname: 'https://' + props.info.net + '.opensea.io/assets/' + props.info.chain + '/' + contract.address + '/' + nft.index }} target="_blank">
+                    <Link style={{ minWidth: 130 }} className="btn btn-sm btn-primary" to={{ pathname: 'https://' + props.info.net + '.nftrade.com/assets/' + props.info.chain + '/' + contract.address + '/' + nft.index }} target="_blank">
                       Buy
                     </Link>
                   )

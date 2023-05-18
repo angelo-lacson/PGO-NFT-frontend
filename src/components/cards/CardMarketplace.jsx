@@ -115,7 +115,7 @@ function CardMarketplace(props) {
 
                   {
                     val.index < minted && (
-                      <Link className="btn btn-sm btn-primary" to={{ pathname: 'https://' + props.info.net + '.opensea.io/assets/' + props.info.chain + '/' + contract.address + '/' + val.index }} target="_blank">
+                      <Link className="btn btn-sm btn-primary" to={{ pathname: 'https://' + props.info.net + '.nftrade.com/assets/' + props.info.chain + '/' + contract.address + '/' + val.index }} target="_blank">
                         Buy
                       </Link>
                     )

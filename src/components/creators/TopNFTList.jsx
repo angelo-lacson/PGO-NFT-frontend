@@ -64,7 +64,7 @@ export default function TopNFTList(props) {
     if (env.CHAIN == 'bscTestnet') {
       const bscTestnetRpcUrl = 'https://data-seed-prebsc-1-s1.binance.org:8545';
       provider = new ethers.providers.JsonRpcProvider(bscTestnetRpcUrl);
-    } else if (env.CHAIN == 'bscMainnet') {
+    } else if (env.CHAIN == 'bsc') {
       const bscTestnetRpcUrl = 'https://bsc-dataseed.binance.org';
       provider = new ethers.providers.JsonRpcProvider(bscTestnetRpcUrl);
     } else {
@@ -163,7 +163,7 @@ export default function TopNFTList(props) {
                             @{val.name}
                           </p>
                         </Link>
-                        <Link className="btn btn-sm btn-primary" to={{ pathname: 'https://' + props.info.net + '.opensea.io/assets/' + props.info.chain + '/' + contract.address + '/' + val.index }} target="_blank">
+                        <Link className="btn btn-sm btn-primary" to={{ pathname: 'https://' + props.info.net + '.nftrade.com/assets/' + props.info.chain + '/' + contract.address + '/' + val.index }} target="_blank">
                           Buy
                         </Link>
                       </div>

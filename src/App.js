@@ -41,7 +41,7 @@ function App() {
     cronos: "0x19", // 25
     fantom: "0xfa", // 250
     bscTestnet: "0x61", // 97
-    bscMainnet: "0x38" // 56
+    bsc: "0x38" // 56
   }
 
   const TOKENINFO = {
@@ -55,7 +55,7 @@ function App() {
   async function switchToBscMainnet() {
     try {
       // Define the BSC Mainnet configuration
-      const bscMainnetConfig = {
+      const bscConfig = {
         chainId: '0x38', // 56 in hexadecimal
         chainName: 'Binance Smart Chain',
         nativeCurrency: {
@@ -70,7 +70,7 @@ function App() {
       // Request the user to switch to BSC Mainnet
       await window.ethereum.request({
         method: 'wallet_addEthereumChain',
-        params: [bscMainnetConfig],
+        params: [bscConfig],
       });
     } catch (error) {
       console.error('Error switching to BSC Mainnet:', error);

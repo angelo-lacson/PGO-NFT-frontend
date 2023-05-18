@@ -26,7 +26,7 @@ const Marketplace = (props) => {
     if (env.CHAIN == 'bscTestnet') {
       const bscTestnetRpcUrl = 'https://data-seed-prebsc-1-s1.binance.org:8545';
       provider = new ethers.providers.JsonRpcProvider(bscTestnetRpcUrl);
-    } else if (env.CHAIN == 'bscMainnet') {
+    } else if (env.CHAIN == 'bsc') {
       const bscTestnetRpcUrl = 'https://bsc-dataseed.binance.org';
       provider = new ethers.providers.JsonRpcProvider(bscTestnetRpcUrl);
     } else {

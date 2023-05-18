@@ -206,7 +206,7 @@ app.post('/signature', (req, res) => {
                         if (process.env.CHAIN == 'bscTestnet') {
                             const bscTestnetRpcUrl = 'https://data-seed-prebsc-1-s1.binance.org:8545';
                             provider = new ethers.providers.JsonRpcProvider(bscTestnetRpcUrl);
-                        } else if (process.env.CHAIN == 'bscMainnet') {
+                        } else if (process.env.CHAIN == 'bsc') {
                             const bscTestnetRpcUrl = 'https://bsc-dataseed.binance.org';
                             provider = new ethers.providers.JsonRpcProvider(bscTestnetRpcUrl);
                         } else {
