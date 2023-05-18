@@ -125,10 +125,10 @@ const CardProfile = (props) => {
                                   align-items-center
                                   space-x-10
                                   justify-content-between">
-                  <Link className="btn btn-sm btn-primary" to={{ pathname: 'https://' + props.info.net + '.nftrade.com/assets/' + props.info.chain + '/' + contract.address + '/' + val.index }} target="_blank">
+                  <Link className="btn btn-sm btn-primary" to={{ pathname: 'https://nftrade.com/assets/' + props.info.chain + '/' + contract.address + '/' + val.index }} target="_blank">
                     Sell
                   </Link>
-                  <Link className="btn btn-sm btn-primary" to={{ pathname: 'https://' + props.info.net + '.nftrade.com/assets/' + props.info.chain + '/' + contract.address + '/' + val.index }} target="_blank">
+                  <Link className="btn btn-sm btn-primary" to={{ pathname: 'https://nftrade.com/assets/' + props.info.chain + '/' + contract.address + '/' + val.index }} target="_blank">
                     Play
                   </Link>
                 </div>
