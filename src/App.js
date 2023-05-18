@@ -40,7 +40,8 @@ function App() {
     avalanche: "0xa86a", // 43114
     cronos: "0x19", // 25
     fantom: "0xfa", // 250
-    bscTestnet: "0x61" // 97
+    bscTestnet: "0x61", // 97
+    bscMainnet: "0x38" // 56
   }
 
   const TOKENINFO = {
