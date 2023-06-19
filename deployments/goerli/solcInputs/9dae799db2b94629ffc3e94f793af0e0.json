@@ -1,0 +1,42 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "contracts/staking/interfaces/IMultiplier.sol": {
+      "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.4;\n\ninterface IMultiplier {\n    /**\n     * Applies a multiplier on the _amount, based on the _pool and _user.\n     * The multiplier is not necessarily a constant number, it can be a more complex factor.\n     */\n    function applyMultiplier(\n        uint256 _amount,\n        address _pool,\n        address _user\n    ) external view returns (uint256);\n}\n"
+    },
+    "contracts/staking/interfaces/IStakingPool.sol": {
+      "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.4;\n\ninterface IStakingPool {\n    function balanceOf(address _user) external view returns (uint256);\n\n    function durationOf(address _user) external view returns (uint256);\n}\n"
+    },
+    "contracts/staking/multipliers/ConstantMultiplier.sol": {
+      "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.4;\n\nimport { IMultiplier } from \"../interfaces/IMultiplier.sol\";\nimport { IStakingPool } from \"../interfaces/IStakingPool.sol\";\n\ncontract ConstantMultiplier is IMultiplier {\n    struct AmountGroup {\n        uint256 threshold;\n        uint256 multiplier;\n    }\n\n    struct DurationGroup {\n        uint256 threshold;\n        uint256 multiplier;\n    }\n\n    address public owner;\n\n    // Groups of multipliers\n    AmountGroup[] public amountGroups;\n    DurationGroup[] public durationGroups;\n\n    uint256 public constant MULTIPLIER_BASIS = 1e4; // Meaning we support up to 3 decimals\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function applyMultiplier(\n        uint256 _amount,\n        address _pool,\n        address _user\n    ) external view override returns (uint256) {\n        return\n            (((_amount * getDurationMultiplier(_pool, _user)) / MULTIPLIER_BASIS) * getAmountMultiplier(_pool, _user)) /\n            MULTIPLIER_BASIS;\n    }\n\n    function getDurationMultiplier(address _pool, address _user) public view returns (uint256) {\n        uint256 multiplier = 1;\n        uint256 stakedDuration = IStakingPool(_pool).durationOf(_user);\n        for (uint256 i = 0; i < durationGroups.length; i++) {\n            DurationGroup memory group = durationGroups[i];\n            if (stakedDuration >= group.threshold && group.multiplier > multiplier) {\n                multiplier = group.multiplier;\n            }\n        }\n        return multiplier;\n    }\n\n    function getAmountMultiplier(address _pool, address _user) public view returns (uint256) {\n        uint256 multiplier = 1;\n        uint256 stakedAmount = IStakingPool(_pool).balanceOf(_user);\n        for (uint256 i = 0; i < amountGroups.length; i++) {\n            AmountGroup memory group = amountGroups[i];\n            if (stakedAmount >= group.threshold && group.multiplier > multiplier) {\n                multiplier = group.multiplier;\n            }\n        }\n        return multiplier;\n    }\n\n    /**\n     * Set multipliers for different amount thresholds.\n     */\n    function setAmountGroups(AmountGroup[] calldata _groups) external onlyOwner {\n        if (amountGroups.length > 0) {\n            delete amountGroups;\n        }\n        for (uint256 i = 0; i < _groups.length; i++) {\n            AmountGroup memory group = _groups[i];\n            require(group.threshold > 0, \"SimpleRewardsMultiplier::setAmountGroups: threshold = 0\");\n            require(group.multiplier > 0, \"SimpleRewardsMultiplier::setAmountGroups: multiplier = 0\");\n            amountGroups.push(group);\n        }\n    }\n\n    /**\n     * Set multipliers for different duration thresholds.\n     */\n    function setDurationGroups(DurationGroup[] calldata _groups) external onlyOwner {\n        if (durationGroups.length > 0) {\n            delete durationGroups;\n        }\n        for (uint256 i = 0; i < _groups.length; i++) {\n            DurationGroup memory group = _groups[i];\n            require(group.threshold > 0, \"SimpleRewardsMultiplier::setDurationGroups: threshold = 0\");\n            require(group.multiplier > 0, \"SimpleRewardsMultiplier::setDurationGroups: multiplier = 0\");\n            durationGroups.push(group);\n        }\n    }\n\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"SimpleRewardsMultiplier::onlyOwner: not authorized\");\n        _;\n    }\n}\n"
+    }
+  },
+  "settings": {
+    "metadata": {
+      "bytecodeHash": "none",
+      "useLiteralContent": true
+    },
+    "optimizer": {
+      "enabled": true,
+      "runs": 800
+    },
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode",
+          "evm.deployedBytecode",
+          "evm.methodIdentifiers",
+          "metadata",
+          "devdoc",
+          "userdoc",
+          "storageLayout",
+          "evm.gasEstimates"
+        ],
+        "": [
+          "ast"
+        ]
+      }
+    }
+  }
+}

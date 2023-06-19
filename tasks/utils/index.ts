@@ -1,0 +1,16 @@
+import "./add-router";
+import "./create-vault";
+import "./deploy-burnbot";
+import "./deployer";
+import "./details";
+import "./locker-full-setup";
+import "./get-price";
+import "./mint-multi-token";
+import "./multi-token";
+import "./permission";
+import "./renounce";
+import "./verify-contract";
+import "./update-lptoken";
+import "./update-lpprocessor-v1";
+import "./update-price";
+import "./update-pricing";
