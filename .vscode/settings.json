@@ -11,5 +11,7 @@
   "typescript.enablePromptUseWorkspaceTsdk": true,
   "[solidity]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  },
+  "solidity.defaultCompiler": "localNodeModule",
+  "solidity.remappingsUnix": ["@uniswap/=node_modules/@uniswap/", "@openzeppelin/=node_modules/@openzeppelin/"]
 }

@@ -6,6 +6,8 @@ export type ChainConfig = {
   TREASURY_ADDRESS: string;
   FLOKI_ADDRESS: string;
   ROUTER_ADDRESS: string;
+  V3_ROUTER_ADDRESS: string;
+  V3_NFT_ADDRESS: string;
   USDT_TOKEN: string;
   EXEMPT_NFT_CONTRACTS: string[];
 
@@ -17,6 +19,7 @@ export type ChainConfig = {
 
   TEST_ERC20_1: string;
   TEST_ERC20_2: string;
+  TEST_ERC20_FOR_V3: string;
   TEST_ERC20_WITH_FALLBACK?: string;
   TEST_ERC20_TRANSFER_FEE?: string;
   TEST_V2_LP_TOKEN: string;
@@ -37,6 +40,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: "0xCF0C122C6B73FF809C693DB761E7BAEBE62B6A2E",
     ROUTER_ADDRESS: "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    V3_ROUTER_ADDRESS: "0xE592427A0AEce92De3Edee1F18E0157C05861564",
+    V3_NFT_ADDRESS: "0xc36442b4a4522e871399cd717abdd847ab11fe88",
     USDT_TOKEN: "0xdAC17F958D2ee523a2206206994597C13D831ec7", // USDT
     EXEMPT_NFT_CONTRACTS: [
       "0x0398947346144d39e1983c3d9a63248a2655ec00",
@@ -55,28 +60,32 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984", // UNI
     TEST_ERC20_2: "0x626E8036dEB333b408Be468F951bdB42433cBF18", // AIOZ
+    TEST_ERC20_FOR_V3: "0x6b175474e89094c44da98b954eedeac495271d0f", // DAI
     TEST_ERC20_WITH_FALLBACK: "0xb44377B74Ef1773639B663d0754cB8410A847d02", // DREAM TOKEN
     TEST_V2_LP_TOKEN: "0xca7c2771D248dCBe09EABE0CE57A62e18dA178c0", // WETH/FLOKI
 
     TEST_ERC20_1_CHAINLINK_FEED: "0x553303d460EE0afB37EdFf9bE42922D8FF63220e",
   },
-  "5": {
-    TREASURY_ADDRESS: "0xdeb9E55E0F20bC59029271372ECea50E67182A3A",
+  "1337": {
+    TREASURY_ADDRESS: "0xf5d492fFBeC47DB69333A6812bEc227B6f670A86",
 
-    FLOKI_ADDRESS: ethers.constants.AddressZero,
+    FLOKI_ADDRESS: "0xCF0C122C6B73FF809C693DB761E7BAEBE62B6A2E",
     ROUTER_ADDRESS: "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
-    USDT_TOKEN: "0x07865c6e87b9f70255377e024ace6630c1eaa37f", // USDT
+    V3_ROUTER_ADDRESS: "0xE592427A0AEce92De3Edee1F18E0157C05861564",
+    V3_NFT_ADDRESS: "0xc36442b4a4522e871399cd717abdd847ab11fe88",
+    USDT_TOKEN: "0xdAC17F958D2ee523a2206206994597C13D831ec7", // USDT
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "https://safe-transaction.gnosis.io",
 
-    CHAINLINK_FEED_REGISTRY: "",
-    DIA_ORACLE: "",
-    PYTH_ORACLE: "",
+    CHAINLINK_FEED_REGISTRY: "0x47Fb2585D2C56Fe188D0E6ec628a38b74fCeeeDf",
+    DIA_ORACLE: "0xa93546947f3015c986695750b8bbea8e26d65856",
+    PYTH_ORACLE: "0x4305FB66699C3B2702D4d05CF36551390A4c69C6",
 
-    STAKING_TOKEN: "0xfFFcA38DcdeA20B1a6be4224C1ca7f0a0396E705", // Mock ERC20 Floki
+    STAKING_TOKEN: "0xCF0C122C6B73FF809C693DB761E7BAEBE62B6A2E",
 
     TEST_ERC20_1: "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984", // UNI
     TEST_ERC20_2: "0x626E8036dEB333b408Be468F951bdB42433cBF18", // AIOZ
+    TEST_ERC20_FOR_V3: "0x6b175474e89094c44da98b954eedeac495271d0f", // DAI
     TEST_ERC20_WITH_FALLBACK: "0xb44377B74Ef1773639B663d0754cB8410A847d02", // DREAM TOKEN
     TEST_V2_LP_TOKEN: "0xca7c2771D248dCBe09EABE0CE57A62e18dA178c0", // WETH/FLOKI
 
@@ -87,6 +96,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: ethers.constants.AddressZero,
     ROUTER_ADDRESS: "0x9c12939390052919aF3155f41Bf4160Fd3666A6f",
+    V3_ROUTER_ADDRESS: "0xE592427A0AEce92De3Edee1F18E0157C05861564",
+    V3_NFT_ADDRESS: "0xc36442b4a4522e871399cd717abdd847ab11fe88",
     USDT_TOKEN: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58",
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "https://safe-transaction.gnosis.io",
@@ -98,6 +109,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "0x4200000000000000000000000000000000000042", // OP
     TEST_ERC20_2: "0x3c8B650257cFb5f272f799F5e2b4e65093a11a05", // VELO
+    TEST_ERC20_FOR_V3: "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1", // DAI
     TEST_ERC20_WITH_FALLBACK: "0x8700dAec35aF8Ff88c16BdF0418774CB3D7599B4", // SNX
     TEST_V2_LP_TOKEN: "0x48e18E3d1eFA7F0E15F1b2Bf01b232534c30a3EF", // WETH/USDC
   },
@@ -106,6 +118,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: ethers.constants.AddressZero,
     ROUTER_ADDRESS: "0x145677FC4d9b8F19B5D56d1820c48e0443049a30",
+    V3_ROUTER_ADDRESS: ethers.constants.AddressZero,
+    V3_NFT_ADDRESS: ethers.constants.AddressZero,
     USDT_TOKEN: "0x66e428c3f67a68878562e79a0234c1f83c208770",
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "",
@@ -117,6 +131,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "", // SDAO
     TEST_ERC20_2: "", // CAKE
+    TEST_ERC20_FOR_V3: ethers.constants.AddressZero,
     TEST_V2_LP_TOKEN: "", // BTCDOGE/WBNB
   },
   "56": {
@@ -124,6 +139,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: "0xFB5B838B6CFEEDC2873AB27866079AC55363D37E",
     ROUTER_ADDRESS: "0x10ED43C718714eb63d5aA57B78B54704E256024E",
+    V3_ROUTER_ADDRESS: "0x1b81D678ffb9C0263b24A97847620C99d213eB14",
+    V3_NFT_ADDRESS: "0x46a15b0b27311cedf172ab29e4f4766fbe7f4364",
     USDT_TOKEN: "0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56",
     EXEMPT_NFT_CONTRACTS: ["0xf3c70d9495529EB38650a8e835d37EE9d60eC816"],
     GNOSIS_SERVICE_URL: "https://safe-transaction.gnosis.io",
@@ -135,6 +152,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "0x90Ed8F1dc86388f14b64ba8fb4bbd23099f18240", // SDAO
     TEST_ERC20_2: "0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82", // CAKE
+    TEST_ERC20_FOR_V3: "0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82", // CAKE
     TEST_V2_LP_TOKEN: "0x7099e6F7aa083F6EBcEd998FD6f375709a6e0C4f", // BTCDOGE/WBNB
   },
   "66": {
@@ -142,6 +160,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: ethers.constants.AddressZero,
     ROUTER_ADDRESS: "0x865bfde337C8aFBffF144Ff4C29f9404EBb22b15",
+    V3_ROUTER_ADDRESS: ethers.constants.AddressZero,
+    V3_NFT_ADDRESS: ethers.constants.AddressZero,
     USDT_TOKEN: "0x382bb369d343125bfb2117af9c149795c6c65c50",
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "https://safe-transaction.gnosis.io",
@@ -157,6 +177,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "", // SDAO
     TEST_ERC20_2: "", // CAKE
+    TEST_ERC20_FOR_V3: ethers.constants.AddressZero,
     TEST_V2_LP_TOKEN: "", // BTCDOGE/WBNB
   },
   "137": {
@@ -164,6 +185,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: ethers.constants.AddressZero,
     ROUTER_ADDRESS: "0xa5e0829caced8ffdd4de3c43696c57f7d7a678ff",
+    V3_ROUTER_ADDRESS: "0xE592427A0AEce92De3Edee1F18E0157C05861564",
+    V3_NFT_ADDRESS: "0xc36442b4a4522e871399cd717abdd847ab11fe88",
     USDT_TOKEN: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "https://safe-transaction.polygon.gnosis.io/",
@@ -175,6 +198,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "", // SDAO
     TEST_ERC20_2: "", // CAKE
+    TEST_ERC20_FOR_V3: ethers.constants.AddressZero,
     TEST_V2_LP_TOKEN: "", // BTCDOGE/WBNB
   },
   "250": {
@@ -182,6 +206,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: ethers.constants.AddressZero,
     ROUTER_ADDRESS: "0xf491e7b69e4244ad4002bc14e878a34207e38c29",
+    V3_ROUTER_ADDRESS: ethers.constants.AddressZero,
+    V3_NFT_ADDRESS: ethers.constants.AddressZero,
     USDT_TOKEN: "0x04068DA6C83AFCFA0e13ba15A6696662335D5B75",
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "https://safe-transaction.gnosis.io",
@@ -193,6 +219,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "", // SDAO
     TEST_ERC20_2: "", // CAKE
+    TEST_ERC20_FOR_V3: ethers.constants.AddressZero,
     TEST_V2_LP_TOKEN: "", // BTCDOGE/WBNB
   },
   "321": {
@@ -200,6 +227,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: ethers.constants.AddressZero,
     ROUTER_ADDRESS: "0x8c8067ed3bC19ACcE28C1953bfC18DC85A2127F7",
+    V3_ROUTER_ADDRESS: ethers.constants.AddressZero,
+    V3_NFT_ADDRESS: ethers.constants.AddressZero,
     USDT_TOKEN: "0x0039f574ee5cc39bdd162e9a88e3eb1f111baf48",
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "",
@@ -211,6 +240,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "", // SDAO
     TEST_ERC20_2: "", // CAKE
+    TEST_ERC20_FOR_V3: ethers.constants.AddressZero,
     TEST_V2_LP_TOKEN: "", // BTCDOGE/WBNB
   },
   "2000": {
@@ -218,6 +248,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: ethers.constants.AddressZero,
     ROUTER_ADDRESS: "0xa4EE06Ce40cb7e8c04E127c1F7D3dFB7F7039C81",
+    V3_ROUTER_ADDRESS: ethers.constants.AddressZero,
+    V3_NFT_ADDRESS: ethers.constants.AddressZero,
     USDT_TOKEN: "0x765277EebeCA2e31912C9946eAe1021199B39C61",
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "",
@@ -229,6 +261,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "", // SDAO
     TEST_ERC20_2: "", // CAKE
+    TEST_ERC20_FOR_V3: ethers.constants.AddressZero,
     TEST_V2_LP_TOKEN: "", // BTCDOGE/WBNB
   },
   "9001": {
@@ -236,6 +269,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: ethers.constants.AddressZero,
     ROUTER_ADDRESS: "0x64C3b10636baBb3Ef46a7E2E5248b0dE43198fCB",
+    V3_ROUTER_ADDRESS: ethers.constants.AddressZero,
+    V3_NFT_ADDRESS: ethers.constants.AddressZero,
     USDT_TOKEN: "0xe46910336479F254723710D57e7b683F3315b22B",
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "",
@@ -247,6 +282,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "", // SDAO
     TEST_ERC20_2: "", // CAKE
+    TEST_ERC20_FOR_V3: ethers.constants.AddressZero,
     TEST_V2_LP_TOKEN: "", // BTCDOGE/WBNB
   },
   "42161": {
@@ -254,6 +290,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TREASURY_ADDRESS: "0xc9ddEC022Bf430d61E356677EDDDaA5696d636eF",
     ROUTER_ADDRESS: "0x1b02dA8Cb0d097eB8D57A175b88c7D8b47997506",
+    V3_ROUTER_ADDRESS: "0xE592427A0AEce92De3Edee1F18E0157C05861564",
+    V3_NFT_ADDRESS: "0xc36442b4a4522e871399cd717abdd847ab11fe88",
     USDT_TOKEN: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9",
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "https://safe-transaction.arbitrum.gnosis.io/",
@@ -265,6 +303,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8",
     TEST_ERC20_2: "0xba5DdD1f9d7F570dc94a51479a000E3BCE967196",
+    TEST_ERC20_FOR_V3: "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1", // DAI
     TEST_ERC20_TRANSFER_FEE: "0xdd8e557c8804d326c72074e987de02a23ae6ef84",
     TEST_V2_LP_TOKEN: "0xE0326370B3cfB11B07db0619A34DB0333b530B66", // FISH/WATERFALL
   },
@@ -273,6 +312,8 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     FLOKI_ADDRESS: ethers.constants.AddressZero,
     ROUTER_ADDRESS: "0x60aE616a2155Ee3d9A68541Ba4544862310933d4",
+    V3_ROUTER_ADDRESS: ethers.constants.AddressZero,
+    V3_NFT_ADDRESS: ethers.constants.AddressZero,
     USDT_TOKEN: "0xc7198437980c041c805a1edcba50c1ce5db95118",
     EXEMPT_NFT_CONTRACTS: [],
     GNOSIS_SERVICE_URL: "https://safe-transaction.avalanche.gnosis.io/",
@@ -284,6 +325,7 @@ export const CHAINS: Record<string, ChainConfig> = {
 
     TEST_ERC20_1: "", // SDAO
     TEST_ERC20_2: "", // CAKE
+    TEST_ERC20_FOR_V3: ethers.constants.AddressZero,
     TEST_V2_LP_TOKEN: "", // BTCDOGE/WBNB
   },
 };

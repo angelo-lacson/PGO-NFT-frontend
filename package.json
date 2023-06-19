@@ -19,8 +19,6 @@
     "@nomicfoundation/hardhat-toolbox": "^2.0.2",
     "@nomiclabs/hardhat-ethers": "^2.0.2",
     "@nomiclabs/hardhat-waffle": "^2.0.1",
-    "@typechain/ethers-v5": "^8.0.5",
-    "@typechain/hardhat": "^3.0.0",
     "@types/chai": "^4.3.4",
     "@types/fs-extra": "^9.0.13",
     "@types/mocha": "^10.0.0",
@@ -59,7 +57,7 @@
     "solidity-coverage": "^0.7.17",
     "ts-generator": "^0.1.1",
     "ts-node": "^10.4.0",
-    "typechain": "^6.0.5",
+    "typechain": "^8.2.0",
     "typescript": "^4.5.2"
   },
   "files": [
@@ -98,13 +96,15 @@
     "test:locker:arbitrum": "hardhat test --config hardhat.config.arbitrum.ts ./test/locker.ts",
     "test:locker:optimism": "hardhat test --config hardhat.config.optimism.ts ./test/locker.ts",
     "typechain": "cross-env TS_NODE_TRANSPILE_ONLY=true hardhat typechain",
-    "toolbox": "sudo docker run -it --rm -v $PWD:/share trailofbits/eth-security-toolbox",
-    "slither": "slither /share"
+    "toolbox": "sudo docker run -it --rm -v $PWD:/share eth-security-toolbox",
+    "slither:locker": "slither /share --checklist --config-file /share/slither.config.json"
   },
   "dependencies": {
     "@chainlink/contracts": "^0.4.1",
     "@nomiclabs/hardhat-etherscan": "latest",
     "@openzeppelin/contracts": "^4.7.0",
+    "@typechain/ethers-v5": "^11.0.0",
+    "@typechain/hardhat": "^7.0.0",
     "@uniswap/v2-core": "^1.0.1",
     "@uniswap/v2-periphery": "^1.1.0-beta.0",
     "solc": "0.8.4"

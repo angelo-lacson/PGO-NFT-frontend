@@ -12,6 +12,7 @@ import { IUniswapV2Router02 } from "@uniswap/v2-periphery/contracts/interfaces/I
 import { ILPTokenProcessorV2 } from "../interfaces/ILPTokenProcessorV2.sol";
 import { INonfungiblePositionManager } from "../../common/interfaces/INonfungiblePositionManager.sol";
 import { IPriceOracleManager } from "../../common/interfaces/IPriceOracleManager.sol";
+import { ISwapRouterV3 } from "../../common/interfaces/ISwapRouterV3.sol";
 
 contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessControlEnumerable {
     using SafeERC20 for IERC20Metadata;
@@ -42,6 +43,7 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
     uint256 public slippageBasisPoints = 300; // 3%
     mapping(address => uint256) public perTokenSlippage;
     bool public requireOraclePrice;
+    uint24 public wethToUsdV3PoolFee = 3000; // 0.3%
 
     uint256 public feeCollectedLastBlock;
     uint256 public flokiBurnedLastBlock;
@@ -64,14 +66,12 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
         address routerAddressForFloki,
         address usdtAddress,
         address treasuryAddress,
-        address priceOracleAddress
+        address priceOracleAddress,
+        uint24 v3DefaultPoolFee
     ) {
-        require(
-            routerAddressForFloki != address(0),
-            "tokenProcessorV1::constructor::ZERO: Router cannot be zero address."
-        );
-        require(usdtAddress != address(0), "tokenProcessorV1::constructor::ZERO: USDT cannot be zero address.");
-        require(treasuryAddress != address(0), "tokenProcessorV1::constructor::ZERO: Treasury cannot be zero address.");
+        require(routerAddressForFloki != address(0), "LPTokenProcessorV2::constructor::ZERO: Router cannot be zero address.");
+        require(usdtAddress != address(0), "LPTokenProcessorV2::constructor::ZERO: USDT cannot be zero address.");
+        require(treasuryAddress != address(0), "LPTokenProcessorV2::constructor::ZERO: Treasury cannot be zero address.");
         _sellDelay = sellDelay;
         routerForFloki = routerAddressForFloki;
         if (routerAddressForFloki != address(0)) {
@@ -82,6 +82,7 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
         USDT = usdtAddress;
         treasury = treasuryAddress;
         priceOracle = IPriceOracleManager(priceOracleAddress);
+        wethToUsdV3PoolFee = v3DefaultPoolFee;
 
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
     }
@@ -113,6 +114,10 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
 
     function setRequireOraclePrice(bool requires) external onlyRole(DEFAULT_ADMIN_ROLE) {
         requireOraclePrice = requires;
+    }
+
+    function setWethToUsdV3PoolFee(uint24 newFee) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        wethToUsdV3PoolFee = newFee;
     }
 
     function addTokenForSwapping(TokenSwapInfo memory params) external override onlyRole(LP_ADMIN_ROLE) {
@@ -155,7 +160,7 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
     }
 
     function addRouter(address routerAddress, bool isV2) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        require(routerAddress != address(0), "tokenProcessorV1::addRouter::ZERO: Router cannot be zero address.");
+        require(routerAddress != address(0), "LPTokenProcessorV2::addRouter::ZERO: Router cannot be zero address.");
         routerByFactory[IUniswapV2Router02(routerAddress).factory()] = routerAddress;
         V2Routers[routerAddress] = isV2;
     }
@@ -203,7 +208,7 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
     }
 
     function isV3LiquidityPoolToken(address tokenAddress, uint256 tokenId) external view override returns (bool) {
-        (address token0, address token1, ) = getV3Position(tokenAddress, tokenId);
+        (address token0, address token1, , ) = getV3Position(tokenAddress, tokenId);
         return token0 != address(0) && token1 != address(0);
     }
 
@@ -214,7 +219,8 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
         returns (
             address,
             address,
-            uint128
+            uint128,
+            uint24
         )
     {
         try INonfungiblePositionManager(tokenAddress).positions(tokenId) returns (
@@ -222,7 +228,7 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
             address,
             address token0,
             address token1,
-            uint24,
+            uint24 fee,
             int24,
             int24,
             uint128 liquidity,
@@ -231,9 +237,9 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
             uint128,
             uint128
         ) {
-            return (token0, token1, liquidity);
+            return (token0, token1, liquidity, fee);
         } catch {
-            return (address(0), address(0), 0);
+            return (address(0), address(0), 0, 0);
         }
     }
 
@@ -282,6 +288,10 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
         }
     }
 
+    function processTokenSwappingByIndex(uint256 index) external onlyRole(LP_ADMIN_ROLE) {
+        _processTokenSwapping(index);
+    }
+
     function _processTokenSwapping(uint256 index) private returns (bool) {
         TokenSwapInfo memory info = _tokens[index];
         address routerFactory = _tokenFactories[info.tokenAddress];
@@ -295,8 +305,16 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
             _swapV2TokenByUSDT(info.tokenAddress, info.amount, routerAddress);
         } else {
             // Regular ERC20 tokens
-            bool success = _swapTokens(info.tokenAddress, info.amount, USDT, address(this), routerAddress);
-            require(success, "tokenProcessorV1::performUpkeep: Failed to swap ERC20 token by USDT.");
+            bool success = false;
+            if (V2Routers[routerAddress]) {
+                success = _swapTokensV2(info.tokenAddress, info.amount, USDT, address(this), routerAddress);
+            } else {
+                uint24[] memory poolFees = new uint24[](2);
+                poolFees[0] = info.v3PoolFee;
+                poolFees[1] = wethToUsdV3PoolFee;
+                success = _swapTokensV3(info.tokenAddress, info.amount, USDT, poolFees, address(this), routerAddress);
+            }
+            require(success, "LPTokenProcessorV2::performUpkeep: Failed to swap ERC20 token by USDT.");
         }
         uint256 newUsdtAmount = IERC20Metadata(USDT).balanceOf(address(this));
         uint256 usdtAmount = newUsdtAmount - initialUsdtAmount;
@@ -315,7 +333,7 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
         uint256 lpBalance,
         address routerAddress
     ) private returns (uint256) {
-        require(routerAddress != address(0), "tokenProcessorV1::_swapV2TokenByUSDT: Unsupported router.");
+        require(routerAddress != address(0), "LPTokenProcessorV2::_swapV2TokenByUSDT: Unsupported router.");
         IUniswapV2Pair lpToken = IUniswapV2Pair(tokenAddress);
         lpToken.approve(routerAddress, lpBalance);
 
@@ -323,33 +341,13 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
         address token1 = lpToken.token1();
 
         // liquidate and swap by USDT
-        IUniswapV2Router02(routerAddress).removeLiquidity(
-            token0,
-            token1,
-            lpBalance,
-            0,
-            0,
-            address(this),
-            block.timestamp
-        );
+        IUniswapV2Router02(routerAddress).removeLiquidity(token0, token1, lpBalance, 0, 0, address(this), block.timestamp);
         // we can't use the amounts returned from "removeLiquidity"
         //  because it doesn't take fees/taxes into account
-        bool success = _swapTokens(
-            token0,
-            IERC20Metadata(token0).balanceOf(address(this)),
-            USDT,
-            address(this),
-            routerAddress
-        );
-        require(success, "tokenProcessorV1::_swapV2TokenByUSDT: Failed to swap token0 to USDT.");
-        success = _swapTokens(
-            token1,
-            IERC20Metadata(token1).balanceOf(address(this)),
-            USDT,
-            address(this),
-            routerAddress
-        );
-        require(success, "tokenProcessorV1::_swapV2TokenByUSDT: Failed to swap token1 to USDT.");
+        bool success = _swapTokensV2(token0, IERC20Metadata(token0).balanceOf(address(this)), USDT, address(this), routerAddress);
+        require(success, "LPTokenProcessorV2::_swapV2TokenByUSDT: Failed to swap token0 to USDT.");
+        success = _swapTokensV2(token1, IERC20Metadata(token1).balanceOf(address(this)), USDT, address(this), routerAddress);
+        require(success, "LPTokenProcessorV2::_swapV2TokenByUSDT: Failed to swap token1 to USDT.");
 
         return lpBalance;
     }
@@ -360,7 +358,7 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
             uint256 burnShare = (usdtAmount * burnBasisPoints) / 10000;
             usdtAmount -= burnShare;
             uint256 flokiBurnedInitial = IERC20Metadata(FLOKI).balanceOf(BURN_ADDRESS);
-            _swapTokens(USDT, burnShare, FLOKI, BURN_ADDRESS, routerForFloki);
+            _swapTokensV2(USDT, burnShare, FLOKI, BURN_ADDRESS, routerForFloki);
             uint256 flokiBurned = IERC20Metadata(FLOKI).balanceOf(BURN_ADDRESS) - flokiBurnedInitial;
             emit FlokiBurned(flokiBurnedLastBlock, vault, usdtAmount, flokiBurned);
             flokiBurnedLastBlock = block.number;
@@ -380,6 +378,7 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
         }
         IERC20Metadata(USDT).safeTransfer(treasury, treasuryShare);
         emit FeeCollected(feeCollectedLastBlock, info.vault, treasuryShare);
+        feeCollectedLastBlock = block.number;
     }
 
     function swapTokens(
@@ -389,10 +388,11 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
         address receiver,
         address routerAddress
     ) external override onlyRole(LP_ADMIN_ROLE) returns (bool) {
-        return _swapTokens(sourceToken, sourceAmount, destinationToken, receiver, routerAddress);
+        require(V2Routers[routerAddress], "LPTokenProcessorV2::swapTokens: Unsupported router.");
+        return _swapTokensV2(sourceToken, sourceAmount, destinationToken, receiver, routerAddress);
     }
 
-    function _swapTokens(
+    function _swapTokensV2(
         address sourceToken,
         uint256 sourceAmount,
         address destinationToken,
@@ -431,15 +431,57 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
             uint256 price = _getPriceInUSDWithSlippage(sourceToken);
             amount = (sourceAmount * price) / 10**token.decimals();
         }
-        try
-            router.swapExactTokensForTokensSupportingFeeOnTransferTokens(
-                sourceAmount,
-                amount,
-                path,
-                receiver,
-                block.timestamp
-            )
-        {} catch (
+        try router.swapExactTokensForTokensSupportingFeeOnTransferTokens(sourceAmount, amount, path, receiver, block.timestamp) {} catch (
+            bytes memory /* lowLevelData */
+        ) {
+            return false;
+        }
+        return true;
+    }
+
+    function _swapTokensV3(
+        address sourceToken,
+        uint256 sourceAmount,
+        address destinationToken,
+        uint24[] memory poolFees,
+        address receiver,
+        address routerAddress
+    ) private returns (bool) {
+        IERC20Metadata token = IERC20Metadata(sourceToken);
+        // if they happen to be the same, no need to swap, just transfer
+        if (sourceToken == destinationToken) {
+            token.safeTransfer(receiver, sourceAmount);
+            return true;
+        }
+        ISwapRouterV3 router = ISwapRouterV3(routerAddress);
+        address WETH = router.WETH9();
+
+        bytes memory path;
+        if (sourceToken == WETH || destinationToken == WETH) {
+            path = abi.encodePacked(sourceToken, poolFees[0], destinationToken);
+        } else {
+            path = abi.encodePacked(sourceToken, poolFees[0], WETH, poolFees[1], destinationToken);
+        }
+
+        uint256 allowed = token.allowance(address(this), routerAddress);
+        if (allowed > 0) {
+            token.safeApprove(routerAddress, 0);
+        }
+        token.safeApprove(routerAddress, sourceAmount);
+
+        uint256 amount = 0;
+        if (destinationToken == USDT) {
+            uint256 price = _getPriceInUSDWithSlippage(sourceToken);
+            amount = (sourceAmount * price) / 10**token.decimals();
+        }
+        ISwapRouterV3.ExactInputParams memory params = ISwapRouterV3.ExactInputParams({
+            path: path,
+            recipient: receiver,
+            deadline: block.timestamp,
+            amountIn: sourceAmount,
+            amountOutMinimum: amount
+        });
+        try router.exactInput(params) returns (uint256 amountOut) {} catch (
             bytes memory /* lowLevelData */
         ) {
             return false;
@@ -454,7 +496,7 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
         priceOracle.fetchPriceInUSD(token);
         // the USD price in the same decimals as the USDT token
         uint256 price = priceOracle.getPriceInUSD(token, IERC20Metadata(USDT).decimals());
-        require(price > 0 || !requireOraclePrice, "tokenProcessorV1::_getPriceWithSlippage: Price is zero.");
+        require(price > 0 || !requireOraclePrice, "LPTokenProcessorV2::_getPriceWithSlippage: Price is zero.");
         uint256 slippage = perTokenSlippage[token];
         if (slippage == 0) {
             slippage = slippageBasisPoints;
@@ -469,7 +511,8 @@ contract LPTokenProcessorV2 is ILPTokenProcessorV2, KeeperCompatible, AccessCont
     ) external onlyRole(DEFAULT_ADMIN_ROLE) {
         if (tokenAddress == address(0)) {
             // We specifically ignore this return value.
-            payable(destination).call{ value: amount }("");
+            (bool success, ) = payable(destination).call{ value: amount }("");
+            require(success, "Failed to withdraw ETH");
         } else {
             IERC20Metadata(tokenAddress).safeTransfer(destination, amount);
         }

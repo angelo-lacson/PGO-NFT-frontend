@@ -65,17 +65,11 @@ contract PricingModuleV1 is IPricingModule, AccessControlEnumerable {
         uint256 vestedTokenPrice
     ) {
         for (uint256 i = 0; i < discountNFTAddresses.length; i++) {
-            require(
-                discountNFTAddresses[i] != address(0),
-                "PricingModuleV1::constructor::ZERO: Discount NFT cannot be zero address."
-            );
+            require(discountNFTAddresses[i] != address(0), "PricingModuleV1::constructor::ZERO: Discount NFT cannot be zero address.");
 
             discountNFTs.push(IERC721Enumerable(discountNFTAddresses[i]));
         }
-        require(
-            lpTokenProcessorAddress != address(0),
-            "PricingModuleV1::constructor::ZERO: LP Token Processor cannot be zero address."
-        );
+        require(lpTokenProcessorAddress != address(0), "PricingModuleV1::constructor::ZERO: LP Token Processor cannot be zero address.");
         require(usdtAddress != address(0), "PricingModuleV1::constructor::ZERO: USDT cannot be zero address.");
 
         lpTokenProcessor = ILPTokenProcessorV2(lpTokenProcessorAddress);
@@ -92,10 +86,7 @@ contract PricingModuleV1 is IPricingModule, AccessControlEnumerable {
 
     function addDiscountNFTs(address[] memory newDiscountNFTs) external onlyRole(DEFAULT_ADMIN_ROLE) {
         for (uint256 i = 0; i < newDiscountNFTs.length; i++) {
-            require(
-                newDiscountNFTs[i] != address(0),
-                "PricingModuleV1::addDiscountNFTs::ZERO: Discount NFT cannot be zero address."
-            );
+            require(newDiscountNFTs[i] != address(0), "PricingModuleV1::addDiscountNFTs::ZERO: Discount NFT cannot be zero address.");
 
             discountNFTs.push(IERC721Enumerable(newDiscountNFTs[i]));
         }
@@ -183,19 +174,20 @@ contract PricingModuleV1 is IPricingModule, AccessControlEnumerable {
         for (uint256 i = 0; i < nonFungibleTokenDeposits.length; i++) {
             address tokenAddress = nonFungibleTokenDeposits[i].tokenAddress;
             uint256 tokenId = nonFungibleTokenDeposits[i].tokenId;
-            (address token0, address token1, uint128 liquidity) = lpTokenProcessor.getV3Position(tokenAddress, tokenId);
+            (address token0, address token1, uint128 liquidity, uint24 fee) = lpTokenProcessor.getV3Position(tokenAddress, tokenId);
             if (token0 != address(0)) {
                 lpV3Tokens[i].tokenAddress = tokenAddress;
                 lpV3Tokens[i].token0 = token0;
                 lpV3Tokens[i].token1 = token1;
                 lpV3Tokens[i].liquidityToRemove = uint128((liquidity * LP_TOKEN_BASIS_POINTS) / 10000);
+                lpV3Tokens[i].fee = fee;
             } else {
                 hasNonFungibleToken = true;
             }
         }
 
         if (_hasDiscount(user)) {
-            return PriceInfo({v2LpTokens: lpV2Tokens, v2LpAmounts: lpV2Amounts, v3LpTokens: lpV3Tokens, usdtAmount: 0});
+            return PriceInfo({ v2LpTokens: lpV2Tokens, v2LpAmounts: lpV2Amounts, v3LpTokens: lpV3Tokens, usdtAmount: 0 });
         }
 
         if (hasFungibleToken) {
@@ -211,8 +203,7 @@ contract PricingModuleV1 is IPricingModule, AccessControlEnumerable {
             usdtCost += ERC1155_TOKEN_PRICE;
         }
 
-        return
-            PriceInfo({v2LpTokens: lpV2Tokens, v2LpAmounts: lpV2Amounts, v3LpTokens: lpV3Tokens, usdtAmount: usdtCost});
+        return PriceInfo({ v2LpTokens: lpV2Tokens, v2LpAmounts: lpV2Amounts, v3LpTokens: lpV3Tokens, usdtAmount: usdtCost });
     }
 
     function _hasDiscount(address user) private view returns (bool) {

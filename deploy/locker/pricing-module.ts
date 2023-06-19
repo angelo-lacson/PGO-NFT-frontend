@@ -11,16 +11,15 @@ const vestedTokenFee = "1";
 const deploy: DeployFunction = async hre => {
   console.log("Deploying PricingModuleV1...");
   const { deploy, get } = hre.deployments;
-  const { deployer, exemptNftContracts, usdToken } = await hre.getNamedAccounts();
-  const chainId = await hre.getChainId();
+  const { deployer, usdToken } = await hre.getNamedAccounts();
+  let chainId = await hre.getChainId();
+  if (chainId === "1337") chainId = "1";
 
   const lpTokenProcessorV2 = await get("LPTokenProcessorV2");
 
   const PricingModuleV1Factory = <PricingModuleV1__factory>await hre.ethers.getContractFactory("PricingModuleV1");
   const usdtContract = IERC20Metadata__factory.connect(usdToken, PricingModuleV1Factory.signer);
   const usdtDecimals = await usdtContract.decimals();
-
-  console.log("nftContracts", CHAINS[chainId].EXEMPT_NFT_CONTRACTS);
 
   const args = [
     CHAINS[chainId].EXEMPT_NFT_CONTRACTS, // gemstone NFT
@@ -43,7 +42,9 @@ const deploy: DeployFunction = async hre => {
   }
   const pricingModule = PricingModuleV1Factory.attach(result.address);
   const currentLpProcessor = await pricingModule.lpTokenProcessor();
-  if (currentLpProcessor !== lpTokenProcessorV2.address) {
+  if (currentLpProcessor.toLowerCase() !== lpTokenProcessorV2.address.toLowerCase()) {
+    console.log("currentLpProcessor", currentLpProcessor);
+    console.log("lpTokenProcessorV2.address", lpTokenProcessorV2.address);
     const tx = await pricingModule.setLPTokenProcessor(lpTokenProcessorV2.address);
     await tx.wait();
     console.log(`Set LP Token Processor in Pricing Module: ${lpTokenProcessorV2.address}`);

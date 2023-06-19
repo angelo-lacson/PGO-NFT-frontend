@@ -1,28 +1,22 @@
 import { ethers, config } from "hardhat";
 import {
   IERC20Metadata__factory,
+  INonfungiblePositionManager__factory,
+  ISwapRouter__factory,
+  IUniswapV2Factory__factory,
   IUniswapV2Router01__factory,
+  IUniswapV2Router02__factory,
   LPTokenProcessorV2__factory,
   PaymentModuleV1__factory,
   PricingModuleV1__factory,
-  SwapRouterV2Facade__factory,
+  VaultDeployer__factory,
   VaultFactory__factory,
   VaultKey__factory,
 } from "../../src/types";
 
-import {
-  abi as V3_NFT_ABI,
-  bytecode as V3_NFT_BYTECODE,
-} from "@uniswap/v3-periphery/artifacts/contracts/NonfungiblePositionManager.sol/NonfungiblePositionManager.json";
-
-import {
-  abi as V2_FACTORY_ABI,
-  bytecode as V2_FACTORY_BYTECODE,
-} from "@uniswap/v2-periphery/build/IUniswapV2Factory.json";
-
 import { BigNumber, Contract, ContractFactory } from "ethers";
 import { CHAINS } from "../../tasks/config";
-import { VELODROME_ROUTER_ABI } from "../helpers";
+import { UNISWAP_FACTORY_V3_ABI, VELODROME_ROUTER_ABI, WETH_ABI } from "../helpers";
 
 const ether1 = ethers.utils.parseEther("1");
 const ether100 = ethers.utils.parseEther("100");
@@ -49,6 +43,7 @@ export async function setupLocker() {
 
   const token1 = IERC20Metadata__factory.connect(CHAINS[chainId].TEST_ERC20_1, ethers.provider.getSigner(0));
   const token2 = IERC20Metadata__factory.connect(CHAINS[chainId].TEST_ERC20_2, ethers.provider.getSigner(0));
+  const token3 = IERC20Metadata__factory.connect(CHAINS[chainId].TEST_ERC20_FOR_V3, ethers.provider.getSigner(0));
 
   const usdt = IERC20Metadata__factory.connect(CHAINS[chainId].USDT_TOKEN, ethers.provider.getSigner(0));
 
@@ -62,27 +57,22 @@ export async function setupLocker() {
   const vestedTokenFee = ethers.utils.parseUnits("100", usdtDecimals);
 
   const routerAddress = CHAINS[chainId].ROUTER_ADDRESS;
-  const uniswapRouterV2 = IUniswapV2Router01__factory.connect(routerAddress, ethers.provider.getSigner(0));
+  const uniswapRouterV2 = IUniswapV2Router02__factory.connect(routerAddress, ethers.provider.getSigner(0));
+  const uniswapFactoryV2 = IUniswapV2Factory__factory.connect(await uniswapRouterV2.factory(), uniswapRouterV2.signer);
 
-  const uniswapFactoryV2 = new ContractFactory(
-    V2_FACTORY_ABI,
-    V2_FACTORY_BYTECODE,
-    ethers.provider.getSigner(0),
-  ).attach(await uniswapRouterV2.factory());
-
-  const SwapRouterV2Facade = <SwapRouterV2Facade__factory>await ethers.getContractFactory("SwapRouterV2Facade");
-  const swapRouterV2Facade = await SwapRouterV2Facade.deploy();
-  await swapRouterV2Facade.deployed();
-
-  const wethAddress = await swapRouterV2Facade.WETH(routerAddress);
+  const wethAddress = await uniswapRouterV2.WETH();
 
   console.log("wethAddress", wethAddress);
 
   // Setup WETH
-  const weth = IERC20Metadata__factory.connect(wethAddress, ethers.provider.getSigner(0));
+  const weth = new Contract(wethAddress, WETH_ABI, ethers.provider.getSigner(0));
 
-  const uniswapV3NFTDeployer = new ContractFactory(V3_NFT_ABI, V3_NFT_BYTECODE, ethers.provider.getSigner(0));
-  const uniswapNftV3 = await uniswapV3NFTDeployer.attach("0xC36442b4a4522E871399CD717aBDD847Ab11FE88");
+  const v3Fee = chainId === 56 ? "2500" : "3000";
+  const isV3Available = CHAINS[chainId].V3_NFT_ADDRESS !== ethers.constants.AddressZero;
+  const uniswapNftV3 = INonfungiblePositionManager__factory.connect(CHAINS[chainId].V3_NFT_ADDRESS, uniswapRouterV2.signer);
+  const uniswapRouterV3 = ISwapRouter__factory.connect(CHAINS[chainId].V3_ROUTER_ADDRESS, uniswapRouterV2.signer);
+  const v3FactoryAddress = isV3Available ? await uniswapNftV3.factory() : ethers.constants.AddressZero;
+  const uniswapFactoryV3 = new Contract(v3FactoryAddress, UNISWAP_FACTORY_V3_ABI, ethers.provider.getSigner(0));
 
   // Deploy our contracts
 
@@ -94,8 +84,12 @@ export async function setupLocker() {
     usdt.address,
     treasury,
     ethers.constants.AddressZero,
+    v3Fee,
   );
   await lpProcessor.deployed();
+
+  let tx = await lpProcessor.addRouter(uniswapRouterV3.address, false);
+  await tx.wait();
 
   const PricingModule = <PricingModuleV1__factory>await ethers.getContractFactory("PricingModuleV1");
   const pricingModule = await PricingModule.deploy(
@@ -113,35 +107,42 @@ export async function setupLocker() {
 
   const PaymentModule = <PaymentModuleV1__factory>await ethers.getContractFactory("PaymentModuleV1");
 
-  const paymentModule = await PaymentModule.deploy(
-    flokiAddress,
-    lpProcessor.address,
-    pricingModule.address,
-    treasury,
-    routerAddress,
-    usdt.address,
-  );
+  const paymentModule = await PaymentModule.deploy(flokiAddress, lpProcessor.address, pricingModule.address, treasury, routerAddress, usdt.address);
 
   await paymentModule.deployed();
 
   const lpAdminRole = await lpProcessor.LP_ADMIN_ROLE();
-  let tx = await lpProcessor.grantRole(lpAdminRole, paymentModule.address);
+  tx = await lpProcessor.grantRole(lpAdminRole, paymentModule.address);
   await tx.wait();
   tx = await lpProcessor.grantRole(lpAdminRole, user0Address);
   await tx.wait();
 
   const VaultKey = <VaultKey__factory>await ethers.getContractFactory("VaultKey");
 
-  const vaultKey = await VaultKey.deploy("Vault Key", "VK", "");
+  const vaultKey = await VaultKey.deploy("Vault Key", "VK");
   await vaultKey.deployed();
 
+  const VaultDeployer = <VaultDeployer__factory>await ethers.getContractFactory("VaultDeployer");
+  const vaultDeployer = await VaultDeployer.deploy(vaultKey.address);
+
+  await vaultDeployer.deployed();
+
   const VaultFactory = <VaultFactory__factory>await ethers.getContractFactory("VaultFactory");
-  const vaultFactory = await VaultFactory.deploy(vaultKey.address, paymentModule.address, BigNumber.from("100"));
+  const vaultFactory = await VaultFactory.deploy(vaultDeployer.address, paymentModule.address, BigNumber.from("100"));
 
   await vaultFactory.deployed();
 
+  tx = await vaultFactory.addWhitelisted(user0Address);
+  await tx.wait();
+
+  tx = await vaultFactory.addWhitelisted(user1Address);
+  await tx.wait();
+
+  tx = await vaultDeployer.updateVaultFactory(vaultFactory.address);
+  await tx.wait();
+
   const minterRole = await vaultKey.MINTER_ROLE();
-  tx = await vaultKey.grantRole(minterRole, vaultFactory.address);
+  tx = await vaultKey.grantRole(minterRole, vaultDeployer.address);
   await tx.wait();
 
   const paymentRole = await paymentModule.PAYMENT_ADMIN_ROLE();
@@ -153,8 +154,7 @@ export async function setupLocker() {
   // Swap ETH by token1
   console.log("Swap ETH by token1");
   let path = [weth.address, token1.address];
-  console.log("path", path);
-  tx = await swapRouterV2Facade.swapExactETHForTokens(routerAddress, 0, path, user0Address, deadline, {
+  tx = await uniswapRouterV2.swapExactETHForTokens(0, path, user0Address, deadline, {
     value: ether1,
     gasLimit: 4000000,
   });
@@ -163,24 +163,41 @@ export async function setupLocker() {
   // Swap ETH by token2
   console.log("Swap ETH by token2");
   path = [weth.address, token2.address];
-  tx = await swapRouterV2Facade.swapExactETHForTokens(routerAddress, 0, path, user0Address, deadline, {
+  tx = await uniswapRouterV2.swapExactETHForTokens(0, path, user0Address, deadline, {
     value: ethers.utils.parseEther("1"),
     gasLimit: 30000000,
   });
   await tx.wait();
 
+  // Swap ETH by token3 in V3
+  if (token3.address !== ethers.constants.AddressZero) {
+    console.log("Swap ETH by token3");
+    path = [weth.address, token3.address];
+    tx = await uniswapRouterV3.exactInputSingle(
+      {
+        amountIn: ethers.utils.parseEther("1"),
+        amountOutMinimum: 0,
+        sqrtPriceLimitX96: 0,
+        deadline: deadline,
+        fee: v3Fee,
+        recipient: user0Address,
+        tokenIn: weth.address,
+        tokenOut: token3.address,
+      },
+      {
+        value: ethers.utils.parseEther("1"),
+        gasLimit: 30000000,
+      },
+    );
+    await tx.wait();
+    console.log("Swapped ETH by token3");
+  }
+
   // Swap ETH to USDT
   console.log("Swap ETH by USDT");
-  tx = await swapRouterV2Facade.swapExactETHForTokens(
-    routerAddress,
-    0,
-    [weth.address, usdt.address],
-    user0Address,
-    deadline,
-    {
-      value: ether100,
-    },
-  );
+  tx = await uniswapRouterV2.swapExactETHForTokens(0, [weth.address, usdt.address], user0Address, deadline, {
+    value: ether100,
+  });
   await tx.wait();
   const userBalance = await usdt.balanceOf(user0Address);
 
@@ -216,12 +233,15 @@ export async function setupLocker() {
     uniswapRouterV2,
     uniswapFactoryV2,
     uniswapNftV3,
-    swapRouterV2Facade,
+    uniswapRouterV3,
+    uniswapFactoryV3,
+    v3Fee,
     weth,
     usdt,
     usdtDecimals,
     token1,
     token2,
+    token3,
     deadline,
     token1Decimals,
     token2Decimals,

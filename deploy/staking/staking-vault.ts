@@ -7,7 +7,7 @@ const deploy: DeployFunction = async hre => {
 
   const constantMultiplier = await get("ConstantMultiplier");
   const penaltyFee = await get("PenaltyFee");
-  const vaultKey = await get("VaultKey");
+  const vaultKey = await get("StakingVaultKey");
 
   const unstakeTimestamp = Math.floor(Date.now() / 1000) + 60;
 
@@ -30,6 +30,7 @@ const deploy: DeployFunction = async hre => {
   }
 };
 
-deploy.skip = async hre => Promise.resolve(true);
+deploy.tags = ["Staking", "StakingVault"];
+deploy.dependencies = ["ConstantMultiplier", "PenaltyFee", "StakingVaultKey"];
 
 export default deploy;

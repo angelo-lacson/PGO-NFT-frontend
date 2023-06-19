@@ -1,4 +1,3 @@
-import { BigNumber } from "ethers";
 import { DeployFunction } from "hardhat-deploy/dist/types";
 
 const deploy: DeployFunction = async hre => {
@@ -15,5 +14,7 @@ const deploy: DeployFunction = async hre => {
     console.log("Deployed at:", result.address);
   }
 };
+
+deploy.tags = ["Staking", "PenaltyFee"];
 
 export default deploy;

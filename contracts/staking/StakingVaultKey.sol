@@ -3,9 +3,9 @@ pragma solidity 0.8.4;
 
 import "@openzeppelin/contracts/token/ERC721/presets/ERC721PresetMinterPauserAutoId.sol";
 
-import "./interfaces/IVaultKey.sol";
+import "../common/interfaces/IVaultKey.sol";
 
-contract VaultKey is IVaultKey, ERC721PresetMinterPauserAutoId {
+contract StakingVaultKey is IVaultKey, ERC721PresetMinterPauserAutoId {
     constructor(
         string memory name,
         string memory symbol,

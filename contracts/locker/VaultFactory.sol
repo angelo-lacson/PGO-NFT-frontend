@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.4;
 
-import "./interfaces/IDepositHandler.sol";
-import "./interfaces/IPaymentModule.sol";
-import "./vault/FungibleVestingVault.sol";
-import "./vault/MultiVault.sol";
-import "../common/interfaces/IVaultKey.sol";
+import { IVaultFactory } from "./interfaces/IVaultFactory.sol";
+import { IVaultDeployer } from "./interfaces/IVaultDeployer.sol";
+import { IPaymentModule } from "./interfaces/IPaymentModule.sol";
+import { IVault } from "./interfaces/IVault.sol";
+import { IVaultKey } from "../common/interfaces/IVaultKey.sol";
+import { Whitelist } from "../common/utils/Whitelist.sol";
 
-contract VaultFactory is IDepositHandler {
+contract VaultFactory is Whitelist, IVaultFactory {
     address public constant burnAddress = 0x000000000000000000000000000000000000dEaD;
 
     enum VaultStatus {
@@ -18,13 +19,14 @@ contract VaultFactory is IDepositHandler {
     mapping(uint256 => address) public vaultByKey;
     mapping(address => VaultStatus) public vaultStatus;
 
-    address public owner;
-    IVaultKey public keyNFT;
-    IPaymentModule public paymentModule;
+    address public override paymentModule;
+    address public vaultDeployer;
     uint256 public maxTokensPerVault;
 
     uint256 public vaultUnlockedLastBlock;
     uint256 public vaultCreatedLastBlock;
+    uint256 public vaultExtendedLastBlock;
+    uint256 public vaultBurnedLastBlock;
 
     event MaxTokensUpdated(uint256 indexed oldMax, uint256 indexed newMax);
     event PaymentModuleUpdated(address indexed oldModule, address indexed newModule);
@@ -45,6 +47,7 @@ contract VaultFactory is IDepositHandler {
     );
 
     event TokensBurned(
+        uint256 indexed previousBlock,
         address indexed benefactor,
         address indexed referrer,
         FungibleTokenDeposit[] fungibleTokenDeposits,
@@ -52,25 +55,22 @@ contract VaultFactory is IDepositHandler {
         MultiTokenDeposit[] multiTokenDeposits
     );
 
-    event VaultLockExtended(address indexed vault, uint256 oldUnlockTimestamp, uint256 newUnlockTimestamp);
+    event VaultLockExtended(uint256 indexed previousBlock, address indexed vault, uint256 oldUnlockTimestamp, uint256 newUnlockTimestamp);
 
     constructor(
-        address keyNFTAddress,
-        address paymentModuleAddress,
+        address _vaultDeployer,
+        address _paymentModule,
         uint256 maxTokens
     ) {
-        keyNFT = IVaultKey(keyNFTAddress);
-        paymentModule = IPaymentModule(paymentModuleAddress);
-        owner = msg.sender;
+        vaultDeployer = _vaultDeployer;
+        paymentModule = _paymentModule;
         maxTokensPerVault = maxTokens;
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
     }
 
-    function setMaxTokensPerVault(uint256 newMax) external {
-        require(msg.sender == owner, "VaultFactory:setMaxTokensPerVault:OWNER_ONLY");
-
+    function setMaxTokensPerVault(uint256 newMax) external onlyRole(DEFAULT_ADMIN_ROLE) {
         uint256 oldMax = maxTokensPerVault;
         maxTokensPerVault = newMax;
-
         emit MaxTokensUpdated(oldMax, newMax);
     }
 
@@ -82,15 +82,39 @@ contract VaultFactory is IDepositHandler {
         NonFungibleTokenDeposit[] memory nonFungibleTokenDeposits,
         MultiTokenDeposit[] memory multiTokenDeposits,
         bool isVesting
-    ) external payable {
+    ) external payable override onlyWhitelisted(msg.sender) {
+        _createVault(referrer, beneficiary, unlockTimestamp, fungibleTokenDeposits, nonFungibleTokenDeposits, multiTokenDeposits, isVesting, true);
+    }
+
+    function createVaultWithoutKey(
+        address referrer,
+        address beneficiary,
+        uint256 unlockTimestamp,
+        FungibleTokenDeposit[] memory fungibleTokenDeposits,
+        NonFungibleTokenDeposit[] memory nonFungibleTokenDeposits,
+        MultiTokenDeposit[] memory multiTokenDeposits,
+        bool isVesting
+    ) external payable override onlyWhitelisted(msg.sender) {
+        _createVault(referrer, beneficiary, unlockTimestamp, fungibleTokenDeposits, nonFungibleTokenDeposits, multiTokenDeposits, isVesting, false);
+    }
+
+    function _createVault(
+        address referrer,
+        address beneficiary,
+        uint256 unlockTimestamp,
+        FungibleTokenDeposit[] memory fungibleTokenDeposits,
+        NonFungibleTokenDeposit[] memory nonFungibleTokenDeposits,
+        MultiTokenDeposit[] memory multiTokenDeposits,
+        bool isVesting,
+        bool shouldMintKey
+    ) private {
         require(unlockTimestamp >= block.timestamp, "VaultFactory:createVault:UNLOCK_IN_PAST");
         require(
             fungibleTokenDeposits.length > 0 || nonFungibleTokenDeposits.length > 0 || multiTokenDeposits.length > 0,
             "VaultFactory:createVault:NO_DEPOSITS"
         );
         require(
-            fungibleTokenDeposits.length + nonFungibleTokenDeposits.length + multiTokenDeposits.length <
-                maxTokensPerVault,
+            fungibleTokenDeposits.length + nonFungibleTokenDeposits.length + multiTokenDeposits.length < maxTokensPerVault,
             "VaultFactory:createVault:MAX_DEPOSITS_EXCEEDED"
         );
         require(msg.sender != referrer, "VaultFactory:createVault:SELF_REFERRAL");
@@ -102,24 +126,17 @@ contract VaultFactory is IDepositHandler {
             require(multiTokenDeposits[i].amount > 0, "VaultFactory:createVault:ZERO_DEPOSIT");
         }
 
-        // Mint a key for the new vault.
-        keyNFT.mintKey(beneficiary);
-        uint256 keyId = keyNFT.lastMintedKeyId(beneficiary);
-
         // Early definition of vault address variable to allow usage by the
         // conditional branches of this function.
         address vault;
 
         if (isVesting) {
-            require(
-                nonFungibleTokenDeposits.length == 0 && multiTokenDeposits.length == 0,
-                "VaultFactory:createVault:ONLY_FUNGIBLE_VESTING"
-            );
-
-            vault = _createVestingVault(keyId, unlockTimestamp, fungibleTokenDeposits);
+            require(nonFungibleTokenDeposits.length == 0 && multiTokenDeposits.length == 0, "VaultFactory:createVault:ONLY_FUNGIBLE_VESTING");
+            vault = IVaultDeployer(vaultDeployer).createVestingVault(shouldMintKey, beneficiary, unlockTimestamp, fungibleTokenDeposits);
         } else {
-            vault = _createBatchVault(
-                keyId,
+            vault = IVaultDeployer(vaultDeployer).createBatchVault(
+                shouldMintKey,
+                beneficiary,
                 unlockTimestamp,
                 fungibleTokenDeposits,
                 nonFungibleTokenDeposits,
@@ -127,7 +144,7 @@ contract VaultFactory is IDepositHandler {
             );
         }
 
-        paymentModule.processPayment{ value: msg.value }(
+        IPaymentModule(paymentModule).processPayment{ value: msg.value }(
             IPaymentModule.ProcessPaymentParams({
                 vault: vault,
                 user: msg.sender,
@@ -139,6 +156,7 @@ contract VaultFactory is IDepositHandler {
             })
         );
 
+        uint256 keyId = IVault(vault).vaultKeyId();
         vaultByKey[keyId] = vault;
         vaultStatus[vault] = VaultStatus.Locked;
 
@@ -163,14 +181,13 @@ contract VaultFactory is IDepositHandler {
         FungibleTokenDeposit[] memory fungibleTokenDeposits,
         NonFungibleTokenDeposit[] memory nonFungibleTokenDeposits,
         MultiTokenDeposit[] memory multiTokenDeposits
-    ) external payable {
+    ) external payable override onlyWhitelisted(msg.sender) {
         require(
             fungibleTokenDeposits.length > 0 || nonFungibleTokenDeposits.length > 0 || multiTokenDeposits.length > 0,
             "VaultFactory:createVault:NO_DEPOSITS"
         );
         require(
-            fungibleTokenDeposits.length + nonFungibleTokenDeposits.length + multiTokenDeposits.length <
-                maxTokensPerVault,
+            fungibleTokenDeposits.length + nonFungibleTokenDeposits.length + multiTokenDeposits.length < maxTokensPerVault,
             "VaultFactory:createVault:MAX_DEPOSITS_EXCEEDED"
         );
         require(msg.sender != referrer, "VaultFactory:createVault:SELF_REFERRAL");
@@ -181,7 +198,7 @@ contract VaultFactory is IDepositHandler {
             require(multiTokenDeposits[i].amount > 0, "VaultFactory:createVault:ZERO_DEPOSIT");
         }
 
-        paymentModule.processPayment{ value: msg.value }(
+        IPaymentModule(paymentModule).processPayment{ value: msg.value }(
             IPaymentModule.ProcessPaymentParams({
                 vault: burnAddress,
                 user: msg.sender,
@@ -193,10 +210,11 @@ contract VaultFactory is IDepositHandler {
             })
         );
 
-        emit TokensBurned(msg.sender, referrer, fungibleTokenDeposits, nonFungibleTokenDeposits, multiTokenDeposits);
+        emit TokensBurned(vaultBurnedLastBlock, msg.sender, referrer, fungibleTokenDeposits, nonFungibleTokenDeposits, multiTokenDeposits);
+        vaultBurnedLastBlock = block.number;
     }
 
-    function notifyUnlock(bool isCompletelyUnlocked) external {
+    function notifyUnlock(bool isCompletelyUnlocked) external override {
         require(vaultStatus[msg.sender] == VaultStatus.Locked, "VaultFactory:notifyUnlock:ALREADY_FULL_UNLOCKED");
 
         if (isCompletelyUnlocked) {
@@ -207,55 +225,16 @@ contract VaultFactory is IDepositHandler {
         vaultUnlockedLastBlock = block.number;
     }
 
-    function updateOwner(address newOwner) external {
-        require(msg.sender == owner, "VaultFactory:updateOwner:OWNER_ONLY");
-        owner = newOwner;
-    }
-
-    function updatePaymentModule(address newModule) external {
-        require(msg.sender == owner, "VaultFactory:updatePaymentModule:OWNER_ONLY");
-        address oldModule = address(paymentModule);
-        paymentModule = IPaymentModule(newModule);
+    function updatePaymentModule(address newModule) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        address oldModule = paymentModule;
+        paymentModule = newModule;
 
         emit PaymentModuleUpdated(oldModule, newModule);
     }
 
-    function lockExtended(uint256 oldUnlockTimestamp, uint256 newUnlockTimestamp) external {
+    function lockExtended(uint256 oldUnlockTimestamp, uint256 newUnlockTimestamp) external override {
         require(vaultStatus[msg.sender] == VaultStatus.Locked, "VaultFactory:lockExtended:ALREADY_FULL_UNLOCKED");
-        emit VaultLockExtended(msg.sender, oldUnlockTimestamp, newUnlockTimestamp);
-    }
-
-    function _createVestingVault(
-        uint256 keyId,
-        uint256 unlockTimestamp,
-        FungibleTokenDeposit[] memory fungibleTokenDeposits
-    ) private returns (address) {
-        FungibleVestingVault vault = new FungibleVestingVault(
-            address(keyNFT),
-            keyId,
-            unlockTimestamp,
-            fungibleTokenDeposits
-        );
-
-        return address(vault);
-    }
-
-    function _createBatchVault(
-        uint256 keyId,
-        uint256 unlockTimestamp,
-        FungibleTokenDeposit[] memory fungibleTokenDeposits,
-        NonFungibleTokenDeposit[] memory nonFungibleTokenDeposits,
-        MultiTokenDeposit[] memory multiTokenDeposits
-    ) private returns (address) {
-        MultiVault vault = new MultiVault(
-            address(keyNFT),
-            keyId,
-            unlockTimestamp,
-            fungibleTokenDeposits,
-            nonFungibleTokenDeposits,
-            multiTokenDeposits
-        );
-
-        return address(vault);
+        emit VaultLockExtended(vaultExtendedLastBlock, msg.sender, oldUnlockTimestamp, newUnlockTimestamp);
+        vaultExtendedLastBlock = block.number;
     }
 }

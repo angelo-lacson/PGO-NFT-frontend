@@ -12,7 +12,7 @@
         "ignoreConstructors": true
       }
     ],
-    "max-line-length": ["error", 120],
+    "max-line-length": ["error", 160],
     "not-rely-on-time": "off",
     "prettier/prettier": [
       "error",

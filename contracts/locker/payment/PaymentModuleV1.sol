@@ -52,14 +52,8 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
         address uniswapV2RouterAddress,
         address usdtAddress
     ) {
-        require(
-            pricingModuleAddress != address(0),
-            "PaymentModuleV1::constructor::ZERO: Pricing module cannot be zero address."
-        );
-        require(
-            uniswapV2RouterAddress != address(0),
-            "PaymentModuleV1::constructor::ZERO: Router cannot be zero address."
-        );
+        require(pricingModuleAddress != address(0), "PaymentModuleV1::constructor::ZERO: Pricing module cannot be zero address.");
+        require(uniswapV2RouterAddress != address(0), "PaymentModuleV1::constructor::ZERO: Router cannot be zero address.");
         require(usdtAddress != address(0), "PaymentModuleV1::constructor::ZERO: USDT cannot be zero address.");
 
         FLOKI = flokiAddress;
@@ -93,25 +87,18 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
         // Process USDT payment if needed.
         uint256 toBeRefunded = _processFee(price.usdtAmount, params.user, params.referrer, params.vault);
         (bool success, ) = payable(params.user).call{ value: toBeRefunded }("");
-        require(success, "Failed to refund leftover eth");
+        require(success, "Failed to refund leftover ETH");
     }
 
     function _processErc20(ProcessPaymentParams memory params, IPricingModule.PriceInfo memory price) private {
         for (uint256 i = 0; i < params.fungibleTokenDeposits.length; i++) {
             // First transfer the full sum of the tokens to the payment processor.
             uint256 initialBalance = IERC20(params.fungibleTokenDeposits[i].tokenAddress).balanceOf(address(this));
-            IERC20(params.fungibleTokenDeposits[i].tokenAddress).safeTransferFrom(
-                params.user,
-                address(this),
-                params.fungibleTokenDeposits[i].amount
-            );
+            IERC20(params.fungibleTokenDeposits[i].tokenAddress).safeTransferFrom(params.user, address(this), params.fungibleTokenDeposits[i].amount);
             uint256 finalBalance = IERC20(params.fungibleTokenDeposits[i].tokenAddress).balanceOf(address(this));
             uint256 receivedAmount = finalBalance - initialBalance;
             // Then transfer tokens that are to be locked to the vault (lpV2Tokens[i] is zero for non-LP tokens).
-            IERC20(params.fungibleTokenDeposits[i].tokenAddress).safeTransfer(
-                params.vault,
-                receivedAmount - price.v2LpAmounts[i]
-            );
+            IERC20(params.fungibleTokenDeposits[i].tokenAddress).safeTransfer(params.vault, receivedAmount - price.v2LpAmounts[i]);
             if (params.fungibleTokenDeposits[i].tokenAddress == price.v2LpTokens[i]) {
                 // In case of no referrer the LP share is zero. Setting it
                 // at this level allows for easier subtraction later on.
@@ -123,16 +110,9 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
                 // It's important to know that these subtractions never
                 // cause an underflow. The number in `lpV2Amounts[i]` is
                 // non-zero after the transfer to the vault.
-                uint256 initialLpBalance = IERC20(params.fungibleTokenDeposits[i].tokenAddress).balanceOf(
-                    address(lpTokenProcessor)
-                );
-                IERC20(params.fungibleTokenDeposits[i].tokenAddress).safeTransfer(
-                    address(lpTokenProcessor),
-                    price.v2LpAmounts[i]
-                );
-                uint256 amountReceived = IERC20(params.fungibleTokenDeposits[i].tokenAddress).balanceOf(
-                    address(lpTokenProcessor)
-                ) - initialLpBalance;
+                uint256 initialLpBalance = IERC20(params.fungibleTokenDeposits[i].tokenAddress).balanceOf(address(lpTokenProcessor));
+                IERC20(params.fungibleTokenDeposits[i].tokenAddress).safeTransfer(address(lpTokenProcessor), price.v2LpAmounts[i]);
+                uint256 amountReceived = IERC20(params.fungibleTokenDeposits[i].tokenAddress).balanceOf(address(lpTokenProcessor)) - initialLpBalance;
                 // Send LP tokens to the Keepers-powered LP token processor.
                 // The LP token processor will take care of liquidating, swapping for USDT and paying referrers.
                 lpTokenProcessor.addTokenForSwapping(
@@ -142,7 +122,8 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
                         isV2: true,
                         referrer: params.referrer,
                         vault: params.vault,
-                        amount: amountReceived
+                        amount: amountReceived,
+                        v3PoolFee: 0
                     })
                 );
             }
@@ -152,30 +133,22 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
     function _processNfts(ProcessPaymentParams memory params, IPricingModule.PriceInfo memory price) private {
         for (uint256 i = 0; i < params.nonFungibleTokenDeposits.length; i++) {
             // First, transfer the tokens to the payment processor.
-            IERC721(params.nonFungibleTokenDeposits[i].tokenAddress).safeTransferFrom(
-                params.user,
-                address(this),
-                params.nonFungibleTokenDeposits[i].tokenId
-            );
+            IERC721(params.nonFungibleTokenDeposits[i].tokenAddress).safeTransferFrom(params.user, address(this), params.nonFungibleTokenDeposits[i].tokenId);
             if (params.nonFungibleTokenDeposits[i].tokenAddress == price.v3LpTokens[i].tokenAddress) {
                 // For V3 LP positions, we need to remove our share of the liquidity
                 // amount0Min and amount1Min are price slippage checks
                 // if the amount received after burning is not greater than these minimums, transaction will fail
-                require(
-                    price.v3LpTokens[i].liquidityToRemove > 0,
-                    "PaymentModuleV1::processPayment::ZERO: Liquidity to remove cannot be zero."
+                require(price.v3LpTokens[i].liquidityToRemove > 0, "PaymentModuleV1::processPayment::ZERO: Liquidity to remove cannot be zero.");
+                INonfungiblePositionManager(price.v3LpTokens[i].tokenAddress).decreaseLiquidity(
+                    INonfungiblePositionManager.DecreaseLiquidityParams({
+                        tokenId: params.nonFungibleTokenDeposits[i].tokenId,
+                        liquidity: price.v3LpTokens[i].liquidityToRemove,
+                        amount0Min: 0,
+                        amount1Min: 0,
+                        deadline: block.timestamp
+                    })
                 );
-                (uint256 amount0, uint256 amount1) = INonfungiblePositionManager(price.v3LpTokens[i].tokenAddress)
-                    .decreaseLiquidity(
-                        INonfungiblePositionManager.DecreaseLiquidityParams({
-                            tokenId: params.nonFungibleTokenDeposits[i].tokenId,
-                            liquidity: price.v3LpTokens[i].liquidityToRemove,
-                            amount0Min: 0,
-                            amount1Min: 0,
-                            deadline: block.timestamp
-                        })
-                    );
-                (amount0, amount1) = INonfungiblePositionManager(price.v3LpTokens[i].tokenAddress).collect(
+                INonfungiblePositionManager(price.v3LpTokens[i].tokenAddress).collect(
                     INonfungiblePositionManager.CollectParams({
                         tokenId: params.nonFungibleTokenDeposits[i].tokenId,
                         recipient: address(this),
@@ -187,16 +160,14 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
                 // The LP token processor will take care of liquidating, swapping for USDT and paying referrers.
                 uint256 balance0 = IERC20(price.v3LpTokens[i].token0).balanceOf(address(this));
                 uint256 balance1 = IERC20(price.v3LpTokens[i].token1).balanceOf(address(this));
-                address factory = routerForFloki.factory();
+                address factory = INonfungiblePositionManager(price.v3LpTokens[i].tokenAddress).factory();
                 // send tokens to LP Token Processor
                 uint256 initialToken0Balance = IERC20(price.v3LpTokens[i].token0).balanceOf(address(this));
                 uint256 initialToken1Balance = IERC20(price.v3LpTokens[i].token1).balanceOf(address(this));
                 IERC20(price.v3LpTokens[i].token0).safeTransfer(address(lpTokenProcessor), balance0);
                 IERC20(price.v3LpTokens[i].token1).safeTransfer(address(lpTokenProcessor), balance1);
-                uint256 amount0Received = IERC20(price.v3LpTokens[i].token0).balanceOf(address(this)) -
-                    initialToken0Balance;
-                uint256 amount1Received = IERC20(price.v3LpTokens[i].token1).balanceOf(address(this)) -
-                    initialToken1Balance;
+                uint256 amount0Received = initialToken0Balance - IERC20(price.v3LpTokens[i].token0).balanceOf(address(this));
+                uint256 amount1Received = initialToken1Balance - IERC20(price.v3LpTokens[i].token1).balanceOf(address(this));
 
                 lpTokenProcessor.addTokenForSwapping(
                     ILPTokenProcessorV2.TokenSwapInfo({
@@ -205,7 +176,8 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
                         isV2: false,
                         referrer: params.referrer,
                         vault: params.vault,
-                        amount: amount0Received
+                        amount: amount0Received,
+                        v3PoolFee: price.v3LpTokens[i].fee
                     })
                 );
                 lpTokenProcessor.addTokenForSwapping(
@@ -215,15 +187,12 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
                         isV2: false,
                         referrer: params.referrer,
                         vault: params.vault,
-                        amount: amount1Received
+                        amount: amount1Received,
+                        v3PoolFee: price.v3LpTokens[i].fee
                     })
                 );
             }
-            IERC721(params.nonFungibleTokenDeposits[i].tokenAddress).safeTransferFrom(
-                address(this),
-                params.vault,
-                params.nonFungibleTokenDeposits[i].tokenId
-            );
+            IERC721(params.nonFungibleTokenDeposits[i].tokenAddress).safeTransferFrom(address(this), params.vault, params.nonFungibleTokenDeposits[i].tokenId);
         }
     }
 
@@ -262,15 +231,10 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
                 path[0] = routerForFloki.WETH();
                 path[1] = address(USDT);
                 uint256 oldEthBalance = address(this).balance;
-                routerForFloki.swapETHForExactTokens{ value: msg.value }(
-                    usdtAmount,
-                    path,
-                    address(this),
-                    block.timestamp
-                );
+                routerForFloki.swapETHForExactTokens{ value: msg.value }(usdtAmount, path, address(this), block.timestamp);
                 uint256 newUsdBalance = USDT.balanceOf(address(this));
                 usdBalance = newUsdBalance - initialUsdBalance;
-                require(usdBalance == usdtAmount, "Not enough ETH to cover fees");
+                require(usdBalance >= usdtAmount, "Not enough ETH to cover fees");
                 // refund any extra ETH sent
                 toBeRefunded = msg.value - (oldEthBalance - address(this).balance);
             } else {
@@ -289,9 +253,10 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
             if (FLOKI != address(0)) {
                 burnShare = (usdtAmount * burnBasisPoints) / 10000;
                 USDT.safeTransfer(address(lpTokenProcessor), burnShare);
-                uint256 flokiBalance = IERC20(FLOKI).balanceOf(address(this));
-                lpTokenProcessor.swapTokens(address(USDT), burnShare, FLOKI, burnAddress, address(routerForFloki));
-                uint256 flokiBurned = IERC20(FLOKI).balanceOf(address(this)) - flokiBalance;
+                uint256 flokiBalance = IERC20(FLOKI).balanceOf(burnAddress);
+                bool success = lpTokenProcessor.swapTokens(address(USDT), burnShare, FLOKI, burnAddress, address(routerForFloki));
+                require(success, "Swap failed");
+                uint256 flokiBurned = IERC20(FLOKI).balanceOf(burnAddress) - flokiBalance;
                 emit FlokiBurned(flokiBurnedLastBlock, vault, burnShare, flokiBurned);
                 flokiBurnedLastBlock = block.number;
             }
@@ -326,7 +291,8 @@ contract PaymentModuleV1 is IDepositHandler, IPaymentModule, AccessControlEnumer
     function adminWithdraw(address tokenAddress, uint256 amount) external onlyRole(DEFAULT_ADMIN_ROLE) {
         if (tokenAddress == address(0)) {
             // We specifically ignore this return value.
-            payable(treasury).call{ value: amount }("");
+            (bool success, ) = payable(treasury).call{ value: amount }("");
+            require(success, "Failed to withdraw ETH");
         } else {
             IERC20(tokenAddress).safeTransfer(treasury, amount);
         }

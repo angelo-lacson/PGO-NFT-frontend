@@ -5,7 +5,7 @@ const deploy: DeployFunction = async hre => {
   const { deploy } = hre.deployments;
   const { deployer } = await hre.getNamedAccounts();
 
-  const args = ["Vault Key", "VK", ""];
+  const args = ["Vault Key", "VK"];
 
   const result = await deploy("VaultKey", {
     from: deployer,

@@ -22,6 +22,7 @@ rules:
     - argsIgnorePattern: "_"
       varsIgnorePattern: "_"
   "no-empty": "off"
+  "max-line-length": ["error", { "code": 160 }]
   "prettier/prettier": "error"
   "jest/no-disabled-tests": "warn"
   "jest/no-focused-tests": "error"

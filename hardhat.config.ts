@@ -6,6 +6,9 @@ import "@typechain/hardhat";
 import "hardhat-gas-reporter";
 import "solidity-coverage";
 
+// import "./tasks/update";
+// import "./tasks/utils";
+
 import { resolve } from "path";
 
 import { config as dotenvConfig } from "dotenv";
@@ -17,6 +20,7 @@ dotenvConfig({ path: resolve(__dirname, "./.env") });
 export const chainIds = {
   // Dev
   hardhat: 31337,
+  forkfy: 1337,
 
   // Test
   goerli: 5,
@@ -66,7 +70,6 @@ const getAccounts = (key: keyof ChainConfig) => {
 
 const deployerKey: string = process.env.DEPLOYER_PRIV_KEY || "";
 const deployerAddress: string = process.env.DEPLOYER_ADDRESS || "";
-const privateKey: string = process.env.PRIV_KEY || "";
 
 const config: HardhatUserConfig = {
   defaultNetwork: "hardhat",
@@ -80,6 +83,7 @@ const config: HardhatUserConfig = {
     deployer: {
       default: deployerAddress,
       5: 0,
+      1337: 0,
     },
     treasury: getAccounts("TREASURY_ADDRESS"),
     routerAddress: getAccounts("ROUTER_ADDRESS"),
@@ -94,7 +98,7 @@ const config: HardhatUserConfig = {
       gas: 8000000,
       forking: {
         url: "https://rpc.ankr.com/eth",
-        blockNumber: 16596744,
+        blockNumber: 17396037,
       },
       mining: {
         auto: true,
@@ -112,12 +116,22 @@ const config: HardhatUserConfig = {
       },
     },
     goerli: {
-      accounts: [privateKey],
+      accounts: [deployerKey],
       chainId: chainIds["goerli"],
       url: `https://rpc.ankr.com/eth_goerli`,
       verify: {
         etherscan: {
           apiKey: process.env.ETH_API_KEY || "",
+        },
+      },
+    },
+    forkfy: {
+      accounts: [deployerKey],
+      chainId: chainIds["forkfy"],
+      url: `http://rpc.forkfy.io/0cccf`,
+      verify: {
+        etherscan: {
+          apiUrl: "http://explorer-0cccf.forkfy.io",
         },
       },
     },
@@ -134,7 +148,7 @@ const config: HardhatUserConfig = {
     polygon: {
       accounts: [deployerKey],
       chainId: chainIds["matic"],
-      url: "https://polygon-rpc.com/",
+      url: "https://rpc.ankr.com/polygon",
       verify: {
         etherscan: {
           apiKey: process.env.POLYGON_API_KEY || "",
@@ -155,11 +169,6 @@ const config: HardhatUserConfig = {
       accounts: [deployerKey],
       chainId: chainIds["kucoin"],
       url: `https://rpc-mainnet.kcc.network`,
-      verify: {
-        etherscan: {
-          apiUrl: "https://scan.kcc.io",
-        },
-      },
     },
     kccTest: {
       accounts: [deployerKey],
@@ -170,7 +179,6 @@ const config: HardhatUserConfig = {
       accounts: [deployerKey],
       chainId: chainIds["okx"],
       url: `https://exchainrpc.okex.org`,
-      // OKC DOESN'T HAVE A STANDARD EXPLORER, NEED TO VERIFY MANUALLY
     },
     okcTest: {
       accounts: [deployerKey],
@@ -181,12 +189,6 @@ const config: HardhatUserConfig = {
       accounts: [deployerKey],
       chainId: chainIds["ftm"],
       url: `https://rpc.ftm.tools/`,
-      verify: {
-        etherscan: {
-          apiKey: process.env.FTM_API_KEY || "",
-          apiUrl: "https://api.ftmscan.com",
-        },
-      },
     },
     doge: {
       accounts: [deployerKey],
@@ -224,23 +226,11 @@ const config: HardhatUserConfig = {
       accounts: [deployerKey],
       chainId: chainIds["cronos"],
       url: `https://evm.cronos.org`,
-      verify: {
-        etherscan: {
-          apiKey: process.env.CRONOS_API_KEY || "",
-          apiUrl: "https://api.cronoscan.com",
-        },
-      },
     },
     evmos: {
       accounts: [deployerKey],
       chainId: chainIds["evmos"],
       url: `https://eth.bd.evmos.org:8545`,
-      verify: {
-        etherscan: {
-          // apiKey: process.env.EVMOS_API_KEY || "", // NEW EXPLORER UNDER DEVELOPMENT
-          apiUrl: "https://blockscout.evmos.org",
-        },
-      },
     },
   },
   paths: {

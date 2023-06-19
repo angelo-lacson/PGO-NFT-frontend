@@ -9,6 +9,7 @@ interface ILPTokenProcessorV2 {
         address referrer;
         address vault;
         uint256 amount;
+        uint24 v3PoolFee;
     }
 
     function addTokenForSwapping(TokenSwapInfo memory params) external;
@@ -21,7 +22,8 @@ interface ILPTokenProcessorV2 {
         returns (
             address,
             address,
-            uint128
+            uint128,
+            uint24
         );
 
     function isV2LiquidityPoolToken(address tokenAddress) external view returns (bool);

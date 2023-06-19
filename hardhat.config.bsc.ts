@@ -10,7 +10,7 @@ if (hardhatConfig.networks?.hardhat) {
     chainId: chainIds.hardhat,
     forking: {
       url: `https://bsc-dataseed.binance.org/`,
-      blockNumber: 27626861,
+      blockNumber: 29039845,
     },
   };
 }

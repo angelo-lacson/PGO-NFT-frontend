@@ -6,9 +6,9 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import "@openzeppelin/contracts/token/ERC1155/IERC1155.sol";
 
+import { INonfungiblePositionManager } from "../../common/interfaces/INonfungiblePositionManager.sol";
+
 import "./Vault.sol";
-import "../../common/interfaces/INonfungiblePositionManager.sol";
-import "../interfaces/IVaultFactory.sol";
 
 contract MultiVault is Vault {
     using SafeERC20 for IERC20;
@@ -18,13 +18,15 @@ contract MultiVault is Vault {
     MultiTokenDeposit[] public multiTokenDeposits;
 
     constructor(
+        address _vaultFactory,
         address _vaultKeyContractAddress,
         uint256 _keyId,
+        address _beneficiary,
         uint256 _unlockTimestamp,
         FungibleTokenDeposit[] memory _fungibleTokenDeposits,
         NonFungibleTokenDeposit[] memory _nonFungibleTokenDeposits,
         MultiTokenDeposit[] memory _multiTokenDeposits
-    ) Vault(_vaultKeyContractAddress, _keyId, _unlockTimestamp) {
+    ) Vault(_vaultFactory, _vaultKeyContractAddress, _keyId, _beneficiary, _unlockTimestamp) {
         for (uint256 i = 0; i < _fungibleTokenDeposits.length; i++) {
             fungibleTokenDeposits.push(_fungibleTokenDeposits[i]);
         }
@@ -79,11 +81,7 @@ contract MultiVault is Vault {
         }
 
         for (uint256 i = 0; i < nonFungibleTokenDeposits.length; i++) {
-            IERC721(nonFungibleTokenDeposits[i].tokenAddress).safeTransferFrom(
-                address(this),
-                msg.sender,
-                nonFungibleTokenDeposits[i].tokenId
-            );
+            IERC721(nonFungibleTokenDeposits[i].tokenAddress).safeTransferFrom(address(this), msg.sender, nonFungibleTokenDeposits[i].tokenId);
         }
 
         for (uint256 i = 0; i < multiTokenDeposits.length; i++) {
@@ -100,11 +98,7 @@ contract MultiVault is Vault {
         vaultFactoryContract.notifyUnlock(true);
     }
 
-    function partialFungibleTokenUnlock(address _tokenAddress, uint256 _tokenAmount)
-        external
-        onlyKeyHolder
-        onlyUnlockable
-    {
+    function partialFungibleTokenUnlock(address _tokenAddress, uint256 _tokenAmount) external onlyKeyHolder onlyUnlockable {
         require(_isLockedFungibleAddress(_tokenAddress), "MultiVault:partialFungibleTokenUnlock:INVALID_TOKEN");
 
         IERC20(_tokenAddress).safeTransfer(msg.sender, _tokenAmount);
@@ -112,11 +106,7 @@ contract MultiVault is Vault {
         vaultFactoryContract.notifyUnlock(_isCompletelyUnlocked());
     }
 
-    function partialNonFungibleTokenUnlock(address _tokenAddress, uint256 _tokenId)
-        external
-        onlyKeyHolder
-        onlyUnlockable
-    {
+    function partialNonFungibleTokenUnlock(address _tokenAddress, uint256 _tokenId) external onlyKeyHolder onlyUnlockable {
         require(_isLockedNonFungibleAddress(_tokenAddress), "MultiVault:partialNonFungibleTokenUnlock:INVALID_TOKEN");
 
         IERC721(_tokenAddress).safeTransferFrom(address(this), msg.sender, _tokenId);

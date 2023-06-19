@@ -10,9 +10,7 @@ const deploy: DeployFunction = async hre => {
   const lpTokenProcessorV2 = await get("LPTokenProcessorV2");
   const pricingModuleV1 = await get("PricingModuleV1");
 
-  const LPTokenProcessorV2Factory = <LPTokenProcessorV2__factory>(
-    await hre.ethers.getContractFactory("LPTokenProcessorV2")
-  );
+  const LPTokenProcessorV2Factory = <LPTokenProcessorV2__factory>await hre.ethers.getContractFactory("LPTokenProcessorV2");
 
   const args = [flokiToken, lpTokenProcessorV2.address, pricingModuleV1.address, treasury, routerAddress, usdToken];
 
@@ -35,10 +33,17 @@ const deploy: DeployFunction = async hre => {
     await tx.wait();
     console.log(`Granted LP_ADMIN_ROLE permission to payment module`);
   }
+  isLpAdmin = await lpTokenProcessor.hasRole(lpAdminRole, deployer);
+  if (!isLpAdmin) {
+    console.log("Granting LP_ADMIN_ROLE permission to deployer");
+    const tx = await lpTokenProcessor.grantRole(lpAdminRole, deployer);
+    await tx.wait();
+    console.log(`Granted LP_ADMIN_ROLE permission to deployer`);
+  }
 
   const paymentModule = PaymentModuleV1__factory.connect(result.address, lpTokenProcessor.signer);
   const currentLpProcessor = await paymentModule.lpTokenProcessor();
-  if (currentLpProcessor !== lpTokenProcessorV2.address) {
+  if (currentLpProcessor.toLowerCase() !== lpTokenProcessorV2.address.toLowerCase()) {
     console.log("Updating LP Token Processor in PaymentModuleV1");
     const tx = await paymentModule.setLPTokenProcessor(lpTokenProcessorV2.address);
     await tx.wait();

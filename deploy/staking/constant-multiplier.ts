@@ -1,11 +1,13 @@
 import { BigNumber } from "ethers";
 import { DeployFunction } from "hardhat-deploy/dist/types";
-import { ConstantMultiplier__factory, ERC20__factory, IERC20Metadata__factory } from "../../src/types";
+import { ConstantMultiplier__factory, IERC20Metadata__factory } from "../../src/types";
 
 const deploy: DeployFunction = async hre => {
   console.log("Deploying ConstantMultiplier...");
-  const { deploy, get, read, execute } = hre.deployments;
+  const { deploy } = hre.deployments;
   const { deployer, stakingToken } = await hre.getNamedAccounts();
+
+  console.log("deployer", deployer);
 
   const result = await deploy("ConstantMultiplier", {
     from: deployer,
@@ -49,5 +51,7 @@ const deploy: DeployFunction = async hre => {
     console.log("Duration groups updated...");
   }
 };
+
+deploy.tags = ["Staking", "ConstantMultiplier"];
 
 export default deploy;
