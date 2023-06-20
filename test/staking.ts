@@ -70,7 +70,7 @@ describe("Staking", () => {
   });
 
   it("should stake with mintKey option", async () => {
-    const { floki, flokiDecimals, flokiRewardToken, flokiStakingPool, vaultKey, startsAt } = await loadFixture(setupStaking);
+    const { floki, flokiDecimals, flokiRewardToken, flokiStakingPool, stakingVaultKey, startsAt } = await loadFixture(setupStaking);
     const user0 = ethers.provider.getSigner(0);
     const user0Address = await user0.getAddress();
     const amount = ethers.utils.parseUnits("200", flokiDecimals);
@@ -81,7 +81,8 @@ describe("Staking", () => {
     await time.setNextBlockTimestamp(startsAt);
     tx = await flokiStakingPool.stake(amount, upToTimestamp, true);
     await tx.wait();
-    const owner = await vaultKey.ownerOf(0);
+    const tokenId = await stakingVaultKey.tokenOfOwnerByIndex(user0Address, 0);
+    const owner = await stakingVaultKey.ownerOf(tokenId);
     expect(owner).to.equal(user0Address);
     await time.increase(oneMonth);
     const [vault] = await flokiStakingPool.getVaultsByUser(user0Address);
@@ -92,7 +93,7 @@ describe("Staking", () => {
   });
 
   it("should be able to mintKey after stake", async () => {
-    const { floki, flokiDecimals, flokiRewardToken, flokiStakingPool, vaultKey, startsAt } = await loadFixture(setupStaking);
+    const { floki, flokiDecimals, flokiRewardToken, flokiStakingPool, stakingVaultKey, startsAt } = await loadFixture(setupStaking);
     const user0 = ethers.provider.getSigner(0);
     const user0Address = await user0.getAddress();
     const amount = ethers.utils.parseUnits("200", flokiDecimals);
@@ -110,7 +111,8 @@ describe("Staking", () => {
     tx = await flokiStakingPool.mintKey(vault);
     await tx.wait();
 
-    const owner = await vaultKey.ownerOf(0);
+    const tokenId = await stakingVaultKey.tokenOfOwnerByIndex(user0Address, 0);
+    const owner = await stakingVaultKey.ownerOf(tokenId);
     expect(owner).to.equal(user0Address);
 
     await time.increase(oneMonth);
@@ -121,7 +123,7 @@ describe("Staking", () => {
   });
 
   it("should be able to unstake", async () => {
-    const { floki, flokiDecimals, flokiRewardToken, flokiStakingPool, vaultKey, startsAt } = await loadFixture(setupStaking);
+    const { floki, flokiDecimals, flokiRewardToken, flokiStakingPool, stakingVaultKey, startsAt } = await loadFixture(setupStaking);
     const user0 = ethers.provider.getSigner(0);
     const user0Address = await user0.getAddress();
     const amount = ethers.utils.parseUnits("200", flokiDecimals);
@@ -154,8 +156,40 @@ describe("Staking", () => {
     expect(flokiStakingPool.claimRewards(vault)).to.changeTokenBalance(flokiRewardToken, user0, rewards);
   });
 
+  it("should be able to claim multiple times", async () => {
+    const { floki, flokiDecimals, flokiRewardToken, flokiStakingPool, stakingVaultKey, startsAt } = await loadFixture(setupStaking);
+    const user0 = ethers.provider.getSigner(0);
+    const user0Address = await user0.getAddress();
+    const amount = ethers.utils.parseUnits("200", flokiDecimals);
+    const oneMonth = 60 * 60 * 24 * 30;
+    const halfwayTimestamp = BigNumber.from(startsAt).add(oneMonth / 2);
+    const upToTimestamp = BigNumber.from(startsAt).add(oneMonth);
+    let tx = await floki.approve(flokiStakingPool.address, amount);
+    await tx.wait();
+    await time.setNextBlockTimestamp(startsAt);
+    tx = await flokiStakingPool.stake(amount, upToTimestamp, false);
+    await tx.wait();
+
+    const [vault] = await flokiStakingPool.getVaultsByUser(user0Address);
+    await time.increaseTo(halfwayTimestamp);
+    await time.setNextBlockTimestamp(halfwayTimestamp.add(1));
+
+    // Claim Rewards
+    let rewards = await flokiStakingPool.getUserRewards(vault);
+    let expected = ethers.utils.formatUnits(rewards, 18);
+    expect(parseInt(expected)).to.approximately(16666666667 / 2, 100); // can't perfectly round
+    expect(flokiStakingPool.claimRewards(vault)).to.changeTokenBalance(flokiRewardToken, user0, rewards);
+
+    // Claim Rewards Again
+    await time.increaseTo(upToTimestamp);
+    rewards = await flokiStakingPool.getUserRewards(vault);
+    expected = ethers.utils.formatUnits(rewards, 18);
+    expect(parseInt(expected)).to.approximately(16666666667 / 2, 100); // can't perfectly round
+    expect(flokiStakingPool.claimRewards(vault)).to.changeTokenBalance(flokiRewardToken, user0, rewards);
+  });
+
   it("should be able to extend unstake timestamp", async () => {
-    const { floki, flokiDecimals, flokiRewardToken, flokiStakingPool, vaultKey, startsAt } = await loadFixture(setupStaking);
+    const { floki, flokiDecimals, flokiRewardToken, flokiStakingPool, stakingVaultKey, startsAt } = await loadFixture(setupStaking);
     const user0 = ethers.provider.getSigner(0);
     const user0Address = await user0.getAddress();
     const amount = ethers.utils.parseUnits("200", flokiDecimals);
@@ -341,10 +375,8 @@ describe("Staking", () => {
     for (let i = 0; i < 5; i++) {
       const user = ethers.provider.getSigner(i);
       const amountToStake = amountGroups[i].threshold;
-      let tx = await floki.connect(user).approve(flokiStakingPool.address, amountToStake);
-      await tx.wait();
-      tx = await flokiStakingPool.connect(user).stake(amountToStake, upToTimestamp, true);
-      await tx.wait();
+      await floki.connect(user).approve(flokiStakingPool.address, amountToStake);
+      await flokiStakingPool.connect(user).stake(amountToStake, upToTimestamp, true);
     }
     await mine();
     await network.provider.send("evm_setAutomine", [true]); // re-enable automine

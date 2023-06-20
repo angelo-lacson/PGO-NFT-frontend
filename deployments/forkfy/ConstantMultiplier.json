@@ -1,0 +1,429 @@
+{
+  "address": "0x385c19D54ed276dF40Fb4F0EeF558132c5155A36",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "MULTIPLIER_BASIS",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "amountGroups",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "threshold",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "multiplier",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_amount",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "_vault",
+          "type": "address"
+        }
+      ],
+      "name": "applyMultiplier",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "durationGroups",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "threshold",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "multiplier",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getAmountGroups",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "threshold",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "multiplier",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct ConstantMultiplier.AmountGroup[]",
+          "name": "",
+          "type": "tuple[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "getAmountMultiplier",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getDurationGroups",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "threshold",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "multiplier",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct ConstantMultiplier.DurationGroup[]",
+          "name": "",
+          "type": "tuple[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_duration",
+          "type": "uint256"
+        }
+      ],
+      "name": "getDurationMultiplier",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_vault",
+          "type": "address"
+        }
+      ],
+      "name": "getMultiplier",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "duration",
+          "type": "uint256"
+        }
+      ],
+      "name": "getMultiplierForAmountAndDuration",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "threshold",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "multiplier",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct ConstantMultiplier.AmountGroup[]",
+          "name": "_groups",
+          "type": "tuple[]"
+        }
+      ],
+      "name": "setAmountGroups",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "threshold",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "multiplier",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct ConstantMultiplier.DurationGroup[]",
+          "name": "_groups",
+          "type": "tuple[]"
+        }
+      ],
+      "name": "setDurationGroups",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "transactionHash": "0xce30845bd591b4e0ba42021c38ce7f70a3fc44adc19b8620ab50e4edda7af31c",
+  "receipt": {
+    "to": null,
+    "from": "0x1Ef87bbC50CB2c977e89b2E4948BFaAD696387dc",
+    "contractAddress": "0x385c19D54ed276dF40Fb4F0EeF558132c5155A36",
+    "transactionIndex": 0,
+    "gasUsed": "885615",
+    "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "blockHash": "0xa982f28138a234ad2947baf990ff4abdc8571b0dd621519523f152d9198a58c4",
+    "transactionHash": "0xce30845bd591b4e0ba42021c38ce7f70a3fc44adc19b8620ab50e4edda7af31c",
+    "logs": [],
+    "blockNumber": 17463354,
+    "cumulativeGasUsed": "885615",
+    "status": 1,
+    "byzantium": true
+  },
+  "args": [],
+  "numDeployments": 1,
+  "solcInputHash": "f07e55b1bfe7a8cdaa2289ce0e5022d5",
+  "metadata": "{\"compiler\":{\"version\":\"0.8.4+commit.c7e474f2\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"MULTIPLIER_BASIS\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"amountGroups\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"threshold\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"multiplier\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_amount\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"_vault\",\"type\":\"address\"}],\"name\":\"applyMultiplier\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"durationGroups\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"threshold\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"multiplier\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getAmountGroups\",\"outputs\":[{\"components\":[{\"internalType\":\"uint256\",\"name\":\"threshold\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"multiplier\",\"type\":\"uint256\"}],\"internalType\":\"struct ConstantMultiplier.AmountGroup[]\",\"name\":\"\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"getAmountMultiplier\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getDurationGroups\",\"outputs\":[{\"components\":[{\"internalType\":\"uint256\",\"name\":\"threshold\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"multiplier\",\"type\":\"uint256\"}],\"internalType\":\"struct ConstantMultiplier.DurationGroup[]\",\"name\":\"\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_duration\",\"type\":\"uint256\"}],\"name\":\"getDurationMultiplier\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_vault\",\"type\":\"address\"}],\"name\":\"getMultiplier\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"duration\",\"type\":\"uint256\"}],\"name\":\"getMultiplierForAmountAndDuration\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"uint256\",\"name\":\"threshold\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"multiplier\",\"type\":\"uint256\"}],\"internalType\":\"struct ConstantMultiplier.AmountGroup[]\",\"name\":\"_groups\",\"type\":\"tuple[]\"}],\"name\":\"setAmountGroups\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"uint256\",\"name\":\"threshold\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"multiplier\",\"type\":\"uint256\"}],\"internalType\":\"struct ConstantMultiplier.DurationGroup[]\",\"name\":\"_groups\",\"type\":\"tuple[]\"}],\"name\":\"setDurationGroups\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"kind\":\"dev\",\"methods\":{},\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{\"applyMultiplier(uint256,address)\":{\"notice\":\"Applies a multiplier on the _amount, based on the _pool and _vault. The multiplier is not necessarily a constant number, it can be a more complex factor.\"},\"setAmountGroups((uint256,uint256)[])\":{\"notice\":\"Set multipliers for different amount thresholds.\"},\"setDurationGroups((uint256,uint256)[])\":{\"notice\":\"Set multipliers for different duration thresholds.\"}},\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/staking/multipliers/ConstantMultiplier.sol\":\"ConstantMultiplier\"},\"evmVersion\":\"istanbul\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"none\",\"useLiteralContent\":true},\"optimizer\":{\"enabled\":true,\"runs\":800},\"remappings\":[]},\"sources\":{\"contracts/staking/interfaces/IMultiplier.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.4;\\n\\ninterface IMultiplier {\\n    /**\\n     * Applies a multiplier on the _amount, based on the _pool and _vault.\\n     * The multiplier is not necessarily a constant number, it can be a more complex factor.\\n     */\\n    function applyMultiplier(uint256 _amount, address _vault) external view returns (uint256);\\n\\n    function getMultiplier(address _vault) external view returns (uint256);\\n}\\n\",\"keccak256\":\"0xb6ac0af863c7c0f848d0252682fb51c2029828662b9ce18834f7309db5287e18\",\"license\":\"MIT\"},\"contracts/staking/interfaces/IPenaltyFee.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.4;\\n\\ninterface IPenaltyFee {\\n    /**\\n     * Calculates the penalty fee for the given _amount for a specific _vault.\\n     */\\n    function calculate(address _vault, uint256 _amount) external view returns (uint256);\\n}\\n\",\"keccak256\":\"0x8a18004e18edf5fe4602db79cd054c08d25b0a669857c3ac48e608ce062760a5\",\"license\":\"MIT\"},\"contracts/staking/interfaces/IStakingPool.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.4;\\n\\nimport { IMultiplier } from \\\"../interfaces/IMultiplier.sol\\\";\\nimport { IPenaltyFee } from \\\"../interfaces/IPenaltyFee.sol\\\";\\n\\ninterface IStakingPool {\\n    function balanceOf(address _user) external view returns (uint256);\\n\\n    function rewardsMultiplier() external view returns (IMultiplier);\\n\\n    function penaltyFeeCalculator() external view returns (IPenaltyFee);\\n}\\n\",\"keccak256\":\"0x92ed22fea39bfb591b9bdedfc02910147ebc8aad89c8d7fe12412061f3a996d4\",\"license\":\"MIT\"},\"contracts/staking/interfaces/IStakingVault.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.4;\\n\\ninterface IStakingVault {\\n    function getDuration() external view returns (uint256);\\n\\n    function stakingPool() external view returns (address);\\n\\n    function rewardsMultiplier() external view returns (address);\\n\\n    function penaltyFeeCalculator() external view returns (address);\\n\\n    function vaultKeyId() external view returns (uint256);\\n}\\n\",\"keccak256\":\"0x333199f2b09879a7579949edf9e6ab17db30df20d2ce0fcd9a924e440d457c07\",\"license\":\"MIT\"},\"contracts/staking/multipliers/ConstantMultiplier.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.4;\\n\\nimport { IMultiplier } from \\\"../interfaces/IMultiplier.sol\\\";\\nimport { IStakingPool } from \\\"../interfaces/IStakingPool.sol\\\";\\nimport { IStakingVault } from \\\"../interfaces/IStakingVault.sol\\\";\\n\\ncontract ConstantMultiplier is IMultiplier {\\n    struct AmountGroup {\\n        uint256 threshold;\\n        uint256 multiplier;\\n    }\\n\\n    struct DurationGroup {\\n        uint256 threshold;\\n        uint256 multiplier;\\n    }\\n\\n    address public owner;\\n\\n    // Groups of multipliers\\n    AmountGroup[] public amountGroups;\\n    DurationGroup[] public durationGroups;\\n\\n    uint256 public constant MULTIPLIER_BASIS = 1e4;\\n\\n    constructor() {\\n        owner = msg.sender;\\n    }\\n\\n    //\\n\\n    function applyMultiplier(uint256 _amount, address _vault) external view override returns (uint256) {\\n        uint256 multiplier = getMultiplier(_vault);\\n        return (_amount * multiplier) / MULTIPLIER_BASIS;\\n    }\\n\\n    function getDurationMultiplier(uint256 _duration) public view returns (uint256) {\\n        uint256 multiplier = MULTIPLIER_BASIS;\\n        for (uint256 i = 0; i < durationGroups.length; i++) {\\n            DurationGroup memory group = durationGroups[i];\\n            if (_duration >= group.threshold && group.multiplier > multiplier) {\\n                multiplier = group.multiplier;\\n            }\\n        }\\n        return multiplier;\\n    }\\n\\n    function getAmountGroups() external view returns (AmountGroup[] memory) {\\n        return amountGroups;\\n    }\\n\\n    function getDurationGroups() external view returns (DurationGroup[] memory) {\\n        return durationGroups;\\n    }\\n\\n    function getAmountMultiplier(uint256 amount) public view returns (uint256) {\\n        uint256 multiplier = MULTIPLIER_BASIS;\\n        for (uint256 i = 0; i < amountGroups.length; i++) {\\n            AmountGroup memory group = amountGroups[i];\\n            if (amount >= group.threshold && group.multiplier > multiplier) {\\n                multiplier = group.multiplier;\\n            }\\n        }\\n        return multiplier;\\n    }\\n\\n    function getMultiplier(address _vault) public view override returns (uint256) {\\n        address pool = IStakingVault(_vault).stakingPool();\\n        uint256 stakedAmount = IStakingPool(pool).balanceOf(_vault);\\n        uint256 stakedDuration = IStakingVault(_vault).getDuration();\\n        return getMultiplierForAmountAndDuration(stakedAmount, stakedDuration);\\n    }\\n\\n    function getMultiplierForAmountAndDuration(uint256 amount, uint256 duration) public view returns (uint256) {\\n        return (getAmountMultiplier(amount) * getDurationMultiplier(duration)) / MULTIPLIER_BASIS;\\n    }\\n\\n    /**\\n     * Set multipliers for different amount thresholds.\\n     */\\n    function setAmountGroups(AmountGroup[] calldata _groups) external onlyOwner {\\n        require(amountGroups.length == 0, \\\"SimpleRewardsMultiplier::setAmountGroups: already set\\\");\\n        for (uint256 i = 0; i < _groups.length; i++) {\\n            AmountGroup memory group = _groups[i];\\n            require(group.threshold > 0, \\\"SimpleRewardsMultiplier::setAmountGroups: threshold = 0\\\");\\n            require(group.multiplier > 0, \\\"SimpleRewardsMultiplier::setAmountGroups: multiplier = 0\\\");\\n            amountGroups.push(group);\\n        }\\n    }\\n\\n    /**\\n     * Set multipliers for different duration thresholds.\\n     */\\n    function setDurationGroups(DurationGroup[] calldata _groups) external onlyOwner {\\n        require(durationGroups.length == 0, \\\"SimpleRewardsMultiplier::setDurationGroups: already set\\\");\\n        for (uint256 i = 0; i < _groups.length; i++) {\\n            DurationGroup memory group = _groups[i];\\n            require(group.threshold > 0, \\\"SimpleRewardsMultiplier::setDurationGroups: threshold = 0\\\");\\n            require(group.multiplier > 0, \\\"SimpleRewardsMultiplier::setDurationGroups: multiplier = 0\\\");\\n            durationGroups.push(group);\\n        }\\n    }\\n\\n    modifier onlyOwner() {\\n        require(msg.sender == owner, \\\"SimpleRewardsMultiplier::onlyOwner: not authorized\\\");\\n        _;\\n    }\\n}\\n\",\"keccak256\":\"0xb83893602f0204baf6687b002b63a8a5a57a4342f7993f908a4ad3748b95b516\",\"license\":\"MIT\"}},\"version\":1}",
+  "bytecode": "0x608060405234801561001057600080fd5b50600080546001600160a01b03191633179055610eaa806100326000396000f3fe608060405234801561001057600080fd5b50600436106100df5760003560e01c80638da5cb5b1161008c578063a9d637e111610066578063a9d637e1146101c9578063ae2921bd146101dc578063c19e385f146101ef578063d1b853021461020257600080fd5b80638da5cb5b14610178578063947fc0b6146101a357806397ecb461146101b657600080fd5b8063401f1fe6116100bd578063401f1fe61461013457806340a8d39f1461015c578063665f27701461016557600080fd5b8063096c0763146100e4578063228cc2941461010a5780633a7785811461011f575b600080fd5b6100f76100f2366004610cf4565b610217565b6040519081526020015b60405180910390f35b6101126102b8565b6040516101019190610d74565b61013261012d366004610c71565b61032b565b005b610147610142366004610cf4565b6105d7565b60408051928352602083019190915201610101565b6100f761271081565b6100f7610173366004610cf4565b610605565b60005461018b906001600160a01b031681565b6040516001600160a01b039091168152602001610101565b6101476101b1366004610cf4565b61069f565b6100f76101c4366004610d24565b6106af565b6100f76101d7366004610c39565b6106dc565b6100f76101ea366004610d53565b610859565b6101326101fd366004610cb1565b61088b565b61020a610b2c565b6040516101019190610dcb565b6000612710815b6002548110156102b15760006002828154811061024b57634e487b7160e01b600052603260045260246000fd5b9060005260206000209060020201604051806040016040529081600082015481526020016001820154815250509050806000015185101580156102915750828160200151115b1561029e57806020015192505b50806102a981610e54565b91505061021e565b5092915050565b60606001805480602002602001604051908101604052809291908181526020016000905b82821015610322578382906000526020600020906002020160405180604001604052908160008201548152602001600182015481525050815260200190600101906102dc565b50505050905090565b6000546001600160a01b031633146103b05760405162461bcd60e51b815260206004820152603260248201527f53696d706c65526577617264734d756c7469706c6965723a3a6f6e6c794f776e60448201527f65723a206e6f7420617574686f72697a6564000000000000000000000000000060648201526084015b60405180910390fd5b600154156104265760405162461bcd60e51b815260206004820152603560248201527f53696d706c65526577617264734d756c7469706c6965723a3a736574416d6f7560448201527f6e7447726f7570733a20616c726561647920736574000000000000000000000060648201526084016103a7565b60005b818110156105d257600083838381811061045357634e487b7160e01b600052603260045260246000fd5b9050604002018036038101906104699190610cd9565b80519091506104e05760405162461bcd60e51b815260206004820152603760248201527f53696d706c65526577617264734d756c7469706c6965723a3a736574416d6f7560448201527f6e7447726f7570733a207468726573686f6c64203d203000000000000000000060648201526084016103a7565b600081602001511161055a5760405162461bcd60e51b815260206004820152603860248201527f53696d706c65526577617264734d756c7469706c6965723a3a736574416d6f7560448201527f6e7447726f7570733a206d756c7469706c696572203d2030000000000000000060648201526084016103a7565b60018054808201825560009190915281517fb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf66002909202918201556020909101517fb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf790910155806105ca81610e54565b915050610429565b505050565b600181815481106105e757600080fd5b60009182526020909120600290910201805460019091015490915082565b6000612710815b6001548110156102b15760006001828154811061063957634e487b7160e01b600052603260045260246000fd5b90600052602060002090600202016040518060400160405290816000820154815260200160018201548152505090508060000151851015801561067f5750828160200151115b1561068c57806020015192505b508061069781610e54565b91505061060c565b600281815481106105e757600080fd5b6000806106bb836106dc565b90506127106106ca8286610e35565b6106d49190610e15565b949350505050565b600080826001600160a01b0316630c56ae3b6040518163ffffffff1660e01b815260040160206040518083038186803b15801561071857600080fd5b505afa15801561072c573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906107509190610c55565b6040516370a0823160e01b81526001600160a01b0385811660048301529192506000918316906370a082319060240160206040518083038186803b15801561079757600080fd5b505afa1580156107ab573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906107cf9190610d0c565b90506000846001600160a01b031663ad2e8c9b6040518163ffffffff1660e01b815260040160206040518083038186803b15801561080c57600080fd5b505afa158015610820573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906108449190610d0c565b90506108508282610859565b95945050505050565b600061271061086783610217565b61087085610605565b61087a9190610e35565b6108849190610e15565b9392505050565b6000546001600160a01b0316331461090b5760405162461bcd60e51b815260206004820152603260248201527f53696d706c65526577617264734d756c7469706c6965723a3a6f6e6c794f776e60448201527f65723a206e6f7420617574686f72697a6564000000000000000000000000000060648201526084016103a7565b600254156109815760405162461bcd60e51b815260206004820152603760248201527f53696d706c65526577617264734d756c7469706c6965723a3a7365744475726160448201527f74696f6e47726f7570733a20616c72656164792073657400000000000000000060648201526084016103a7565b60005b818110156105d25760008383838181106109ae57634e487b7160e01b600052603260045260246000fd5b9050604002018036038101906109c49190610cd9565b8051909150610a3b5760405162461bcd60e51b815260206004820152603960248201527f53696d706c65526577617264734d756c7469706c6965723a3a7365744475726160448201527f74696f6e47726f7570733a207468726573686f6c64203d20300000000000000060648201526084016103a7565b6000816020015111610ab55760405162461bcd60e51b815260206004820152603a60248201527f53696d706c65526577617264734d756c7469706c6965723a3a7365744475726160448201527f74696f6e47726f7570733a206d756c7469706c696572203d203000000000000060648201526084016103a7565b600280546001810182556000829052825191027f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ace8101919091556020909101517f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5acf9091015580610b2481610e54565b915050610984565b606060028054806020026020016040519081016040528092919081815260200160009082821015610322578382906000526020600020906002020160405180604001604052908160008201548152602001600182015481525050815260200190600101906102dc565b60008083601f840112610ba6578182fd5b50813567ffffffffffffffff811115610bbd578182fd5b6020830191508360208260061b8501011115610bd857600080fd5b9250929050565b600060408284031215610bf0578081fd5b6040516040810181811067ffffffffffffffff82111715610c1f57634e487b7160e01b83526041600452602483fd5b604052823581526020928301359281019290925250919050565b600060208284031215610c4a578081fd5b813561088481610e85565b600060208284031215610c66578081fd5b815161088481610e85565b60008060208385031215610c83578081fd5b823567ffffffffffffffff811115610c99578182fd5b610ca585828601610b95565b90969095509350505050565b60008060208385031215610cc3578182fd5b823567ffffffffffffffff811115610c99578283fd5b600060408284031215610cea578081fd5b6108848383610bdf565b600060208284031215610d05578081fd5b5035919050565b600060208284031215610d1d578081fd5b5051919050565b60008060408385031215610d36578182fd5b823591506020830135610d4881610e85565b809150509250929050565b60008060408385031215610d65578182fd5b50508035926020909101359150565b602080825282518282018190526000919060409081850190868401855b82811015610dbe57610dae84835180518252602090810151910152565b9284019290850190600101610d91565b5091979650505050505050565b602080825282518282018190526000919060409081850190868401855b82811015610dbe57610e0584835180518252602090810151910152565b9284019290850190600101610de8565b600082610e3057634e487b7160e01b81526012600452602481fd5b500490565b6000816000190483118215151615610e4f57610e4f610e6f565b500290565b6000600019821415610e6857610e68610e6f565b5060010190565b634e487b7160e01b600052601160045260246000fd5b6001600160a01b0381168114610e9a57600080fd5b5056fea164736f6c6343000804000a",
+  "deployedBytecode": "0x608060405234801561001057600080fd5b50600436106100df5760003560e01c80638da5cb5b1161008c578063a9d637e111610066578063a9d637e1146101c9578063ae2921bd146101dc578063c19e385f146101ef578063d1b853021461020257600080fd5b80638da5cb5b14610178578063947fc0b6146101a357806397ecb461146101b657600080fd5b8063401f1fe6116100bd578063401f1fe61461013457806340a8d39f1461015c578063665f27701461016557600080fd5b8063096c0763146100e4578063228cc2941461010a5780633a7785811461011f575b600080fd5b6100f76100f2366004610cf4565b610217565b6040519081526020015b60405180910390f35b6101126102b8565b6040516101019190610d74565b61013261012d366004610c71565b61032b565b005b610147610142366004610cf4565b6105d7565b60408051928352602083019190915201610101565b6100f761271081565b6100f7610173366004610cf4565b610605565b60005461018b906001600160a01b031681565b6040516001600160a01b039091168152602001610101565b6101476101b1366004610cf4565b61069f565b6100f76101c4366004610d24565b6106af565b6100f76101d7366004610c39565b6106dc565b6100f76101ea366004610d53565b610859565b6101326101fd366004610cb1565b61088b565b61020a610b2c565b6040516101019190610dcb565b6000612710815b6002548110156102b15760006002828154811061024b57634e487b7160e01b600052603260045260246000fd5b9060005260206000209060020201604051806040016040529081600082015481526020016001820154815250509050806000015185101580156102915750828160200151115b1561029e57806020015192505b50806102a981610e54565b91505061021e565b5092915050565b60606001805480602002602001604051908101604052809291908181526020016000905b82821015610322578382906000526020600020906002020160405180604001604052908160008201548152602001600182015481525050815260200190600101906102dc565b50505050905090565b6000546001600160a01b031633146103b05760405162461bcd60e51b815260206004820152603260248201527f53696d706c65526577617264734d756c7469706c6965723a3a6f6e6c794f776e60448201527f65723a206e6f7420617574686f72697a6564000000000000000000000000000060648201526084015b60405180910390fd5b600154156104265760405162461bcd60e51b815260206004820152603560248201527f53696d706c65526577617264734d756c7469706c6965723a3a736574416d6f7560448201527f6e7447726f7570733a20616c726561647920736574000000000000000000000060648201526084016103a7565b60005b818110156105d257600083838381811061045357634e487b7160e01b600052603260045260246000fd5b9050604002018036038101906104699190610cd9565b80519091506104e05760405162461bcd60e51b815260206004820152603760248201527f53696d706c65526577617264734d756c7469706c6965723a3a736574416d6f7560448201527f6e7447726f7570733a207468726573686f6c64203d203000000000000000000060648201526084016103a7565b600081602001511161055a5760405162461bcd60e51b815260206004820152603860248201527f53696d706c65526577617264734d756c7469706c6965723a3a736574416d6f7560448201527f6e7447726f7570733a206d756c7469706c696572203d2030000000000000000060648201526084016103a7565b60018054808201825560009190915281517fb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf66002909202918201556020909101517fb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf790910155806105ca81610e54565b915050610429565b505050565b600181815481106105e757600080fd5b60009182526020909120600290910201805460019091015490915082565b6000612710815b6001548110156102b15760006001828154811061063957634e487b7160e01b600052603260045260246000fd5b90600052602060002090600202016040518060400160405290816000820154815260200160018201548152505090508060000151851015801561067f5750828160200151115b1561068c57806020015192505b508061069781610e54565b91505061060c565b600281815481106105e757600080fd5b6000806106bb836106dc565b90506127106106ca8286610e35565b6106d49190610e15565b949350505050565b600080826001600160a01b0316630c56ae3b6040518163ffffffff1660e01b815260040160206040518083038186803b15801561071857600080fd5b505afa15801561072c573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906107509190610c55565b6040516370a0823160e01b81526001600160a01b0385811660048301529192506000918316906370a082319060240160206040518083038186803b15801561079757600080fd5b505afa1580156107ab573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906107cf9190610d0c565b90506000846001600160a01b031663ad2e8c9b6040518163ffffffff1660e01b815260040160206040518083038186803b15801561080c57600080fd5b505afa158015610820573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906108449190610d0c565b90506108508282610859565b95945050505050565b600061271061086783610217565b61087085610605565b61087a9190610e35565b6108849190610e15565b9392505050565b6000546001600160a01b0316331461090b5760405162461bcd60e51b815260206004820152603260248201527f53696d706c65526577617264734d756c7469706c6965723a3a6f6e6c794f776e60448201527f65723a206e6f7420617574686f72697a6564000000000000000000000000000060648201526084016103a7565b600254156109815760405162461bcd60e51b815260206004820152603760248201527f53696d706c65526577617264734d756c7469706c6965723a3a7365744475726160448201527f74696f6e47726f7570733a20616c72656164792073657400000000000000000060648201526084016103a7565b60005b818110156105d25760008383838181106109ae57634e487b7160e01b600052603260045260246000fd5b9050604002018036038101906109c49190610cd9565b8051909150610a3b5760405162461bcd60e51b815260206004820152603960248201527f53696d706c65526577617264734d756c7469706c6965723a3a7365744475726160448201527f74696f6e47726f7570733a207468726573686f6c64203d20300000000000000060648201526084016103a7565b6000816020015111610ab55760405162461bcd60e51b815260206004820152603a60248201527f53696d706c65526577617264734d756c7469706c6965723a3a7365744475726160448201527f74696f6e47726f7570733a206d756c7469706c696572203d203000000000000060648201526084016103a7565b600280546001810182556000829052825191027f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ace8101919091556020909101517f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5acf9091015580610b2481610e54565b915050610984565b606060028054806020026020016040519081016040528092919081815260200160009082821015610322578382906000526020600020906002020160405180604001604052908160008201548152602001600182015481525050815260200190600101906102dc565b60008083601f840112610ba6578182fd5b50813567ffffffffffffffff811115610bbd578182fd5b6020830191508360208260061b8501011115610bd857600080fd5b9250929050565b600060408284031215610bf0578081fd5b6040516040810181811067ffffffffffffffff82111715610c1f57634e487b7160e01b83526041600452602483fd5b604052823581526020928301359281019290925250919050565b600060208284031215610c4a578081fd5b813561088481610e85565b600060208284031215610c66578081fd5b815161088481610e85565b60008060208385031215610c83578081fd5b823567ffffffffffffffff811115610c99578182fd5b610ca585828601610b95565b90969095509350505050565b60008060208385031215610cc3578182fd5b823567ffffffffffffffff811115610c99578283fd5b600060408284031215610cea578081fd5b6108848383610bdf565b600060208284031215610d05578081fd5b5035919050565b600060208284031215610d1d578081fd5b5051919050565b60008060408385031215610d36578182fd5b823591506020830135610d4881610e85565b809150509250929050565b60008060408385031215610d65578182fd5b50508035926020909101359150565b602080825282518282018190526000919060409081850190868401855b82811015610dbe57610dae84835180518252602090810151910152565b9284019290850190600101610d91565b5091979650505050505050565b602080825282518282018190526000919060409081850190868401855b82811015610dbe57610e0584835180518252602090810151910152565b9284019290850190600101610de8565b600082610e3057634e487b7160e01b81526012600452602481fd5b500490565b6000816000190483118215151615610e4f57610e4f610e6f565b500290565b6000600019821415610e6857610e68610e6f565b5060010190565b634e487b7160e01b600052601160045260246000fd5b6001600160a01b0381168114610e9a57600080fd5b5056fea164736f6c6343000804000a",
+  "devdoc": {
+    "kind": "dev",
+    "methods": {},
+    "version": 1
+  },
+  "userdoc": {
+    "kind": "user",
+    "methods": {
+      "applyMultiplier(uint256,address)": {
+        "notice": "Applies a multiplier on the _amount, based on the _pool and _vault. The multiplier is not necessarily a constant number, it can be a more complex factor."
+      },
+      "setAmountGroups((uint256,uint256)[])": {
+        "notice": "Set multipliers for different amount thresholds."
+      },
+      "setDurationGroups((uint256,uint256)[])": {
+        "notice": "Set multipliers for different duration thresholds."
+      }
+    },
+    "version": 1
+  },
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 6652,
+        "contract": "contracts/staking/multipliers/ConstantMultiplier.sol:ConstantMultiplier",
+        "label": "owner",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 6656,
+        "contract": "contracts/staking/multipliers/ConstantMultiplier.sol:ConstantMultiplier",
+        "label": "amountGroups",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_array(t_struct(AmountGroup)6645_storage)dyn_storage"
+      },
+      {
+        "astId": 6660,
+        "contract": "contracts/staking/multipliers/ConstantMultiplier.sol:ConstantMultiplier",
+        "label": "durationGroups",
+        "offset": 0,
+        "slot": "2",
+        "type": "t_array(t_struct(DurationGroup)6650_storage)dyn_storage"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_array(t_struct(AmountGroup)6645_storage)dyn_storage": {
+        "base": "t_struct(AmountGroup)6645_storage",
+        "encoding": "dynamic_array",
+        "label": "struct ConstantMultiplier.AmountGroup[]",
+        "numberOfBytes": "32"
+      },
+      "t_array(t_struct(DurationGroup)6650_storage)dyn_storage": {
+        "base": "t_struct(DurationGroup)6650_storage",
+        "encoding": "dynamic_array",
+        "label": "struct ConstantMultiplier.DurationGroup[]",
+        "numberOfBytes": "32"
+      },
+      "t_struct(AmountGroup)6645_storage": {
+        "encoding": "inplace",
+        "label": "struct ConstantMultiplier.AmountGroup",
+        "members": [
+          {
+            "astId": 6642,
+            "contract": "contracts/staking/multipliers/ConstantMultiplier.sol:ConstantMultiplier",
+            "label": "threshold",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint256"
+          },
+          {
+            "astId": 6644,
+            "contract": "contracts/staking/multipliers/ConstantMultiplier.sol:ConstantMultiplier",
+            "label": "multiplier",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint256"
+          }
+        ],
+        "numberOfBytes": "64"
+      },
+      "t_struct(DurationGroup)6650_storage": {
+        "encoding": "inplace",
+        "label": "struct ConstantMultiplier.DurationGroup",
+        "members": [
+          {
+            "astId": 6647,
+            "contract": "contracts/staking/multipliers/ConstantMultiplier.sol:ConstantMultiplier",
+            "label": "threshold",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint256"
+          },
+          {
+            "astId": 6649,
+            "contract": "contracts/staking/multipliers/ConstantMultiplier.sol:ConstantMultiplier",
+            "label": "multiplier",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint256"
+          }
+        ],
+        "numberOfBytes": "64"
+      },
+      "t_uint256": {
+        "encoding": "inplace",
+        "label": "uint256",
+        "numberOfBytes": "32"
+      }
+    }
+  }
+}

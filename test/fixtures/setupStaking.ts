@@ -1,5 +1,12 @@
 import { ethers, config } from "hardhat";
-import { ConstantMultiplier__factory, FlokiRewardToken__factory, FlokiStakingPool__factory, PenaltyFee__factory, VaultKey__factory } from "../../src/types";
+import {
+  ConstantMultiplier__factory,
+  FlokiRewardToken__factory,
+  FlokiStakingPool__factory,
+  PenaltyFee__factory,
+  StakingVaultKey__factory,
+  VaultKey__factory,
+} from "../../src/types";
 
 import { loadFixture, time } from "@nomicfoundation/hardhat-network-helpers";
 import { setupFloki } from "./setupFloki";
@@ -24,9 +31,9 @@ export async function setupStaking() {
   const constantMultiplier = await ConstantMultiplier.deploy();
   await constantMultiplier.deployed();
 
-  const VaultKey = <VaultKey__factory>await ethers.getContractFactory("VaultKey");
-  const vaultKey = await VaultKey.deploy("Vault Key", "VK");
-  await vaultKey.deployed();
+  const StakingVaultKey = <StakingVaultKey__factory>await ethers.getContractFactory("StakingVaultKey");
+  const stakingVaultKey = await StakingVaultKey.deploy("Staking Vault Key", "VK");
+  await stakingVaultKey.deployed();
 
   const PenaltyFee = <PenaltyFee__factory>await ethers.getContractFactory("PenaltyFee");
   const penaltyFee = await PenaltyFee.deploy("1000");
@@ -42,12 +49,12 @@ export async function setupStaking() {
     flokiRewardToken.address,
     constantMultiplier.address,
     penaltyFee.address,
-    vaultKey.address,
+    stakingVaultKey.address,
   );
   await flokiStakingPool.deployed();
 
-  const minterRole = await vaultKey.MINTER_ROLE();
-  let tx = await vaultKey.grantRole(minterRole, flokiStakingPool.address);
+  const minterRole = await stakingVaultKey.MINTER_ROLE();
+  let tx = await stakingVaultKey.grantRole(minterRole, flokiStakingPool.address);
   await tx.wait();
 
   // Transfer reward tokens to staking pool
@@ -90,7 +97,7 @@ export async function setupStaking() {
     flokiRewardToken,
     flokiStakingPool,
     constantMultiplier,
-    vaultKey,
+    stakingVaultKey,
     chainId,
     amountGroups,
     durationGroups,
