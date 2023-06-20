@@ -101,13 +101,19 @@ contract FlokiStakingPool is ReentrancyGuard, IStakingPool {
      */
     function getUserRewards(address _vault) public view returns (uint256) {
         IMultiplier multiplier = IMultiplier(StakingVault(_vault).rewardsMultiplier());
+        console.log("balanceOf[_valut]", balanceOf[_vault]);
         uint256 stakedAmount = multiplier.applyMultiplier(balanceOf[_vault], _vault);
+        console.log("stakedAmount", stakedAmount);
         if (stakedAmount == 0) {
             return rewards[_vault];
         }
         uint256 lastTime = lastTimeRewardApplicableForUser(_vault);
+        console.log("lastTime", lastTime);
         uint256 reward = rewardPerToken(lastTime);
+        console.log("reward", reward);
+        console.log("userRewardsPaid[_vault]", userRewardsPaid[_vault]);
         uint256 rewardsSinceLastUpdate = ((stakedAmount * (reward - userRewardsPaid[_vault])) / 1e18);
+        console.log("rewardsSinceLastUpdate", rewardsSinceLastUpdate);
         return rewardsSinceLastUpdate + rewards[_vault];
     }
 
@@ -349,7 +355,8 @@ contract FlokiStakingPool is ReentrancyGuard, IStakingPool {
         if (_vault != address(0)) {
             uint256 rewardsWithMultiplier = rewardsMultiplier.applyMultiplier(previousRewardAccumulated, _vault);
             rewards[_vault] = getUserRewards(_vault);
-            userRewardsPaid[_vault] = rewardsWithMultiplier;
+            // userRewardsPaid[_vault] = rewardsWithMultiplier;
+            userRewardsPaid[_vault] += rewards[_vault];
             // console.log("rewardsWithMultiplier", rewardsWithMultiplier);
             // console.log("rewards[_vault]", rewards[_vault]);
         }
