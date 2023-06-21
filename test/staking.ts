@@ -179,10 +179,11 @@ describe("Staking", () => {
     let expected = ethers.utils.formatUnits(rewards, 18);
     expect(parseInt(expected)).to.approximately(16666666667 / 2, 100); // can't perfectly round
     expect(flokiStakingPool.claimRewards(vault)).to.changeTokenBalance(flokiRewardToken, user0, rewards);
+    await ethers.provider.send("evm_mine", []);
 
     // Claim Rewards Again
     await time.increaseTo(upToTimestamp);
-    // await time.setNextBlockTimestamp(upToTimestamp.add(1));
+    // await time.setNextBlockTimestamp(upToTimestamp);
     console.log("Getting User Rewards Again");
     rewards = await flokiStakingPool.getUserRewards(vault);
     expected = ethers.utils.formatUnits(rewards, 18);

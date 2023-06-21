@@ -353,10 +353,10 @@ contract FlokiStakingPool is ReentrancyGuard, IStakingPool {
         updatedAt = lastTime;
 
         if (_vault != address(0)) {
-            uint256 rewardsWithMultiplier = rewardsMultiplier.applyMultiplier(previousRewardAccumulated, _vault);
+            // uint256 rewardsWithMultiplier = rewardsMultiplier.applyMultiplier(previousRewardAccumulated, _vault);
             rewards[_vault] = getUserRewards(_vault);
-            // userRewardsPaid[_vault] = rewardsWithMultiplier;
-            userRewardsPaid[_vault] += rewards[_vault];
+            userRewardsPaid[_vault] = previousRewardAccumulated;
+            // userRewardsPaid[_vault] += rewards[_vault];
             // console.log("rewardsWithMultiplier", rewardsWithMultiplier);
             // console.log("rewards[_vault]", rewards[_vault]);
         }

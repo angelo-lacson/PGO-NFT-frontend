@@ -8,7 +8,7 @@ const deploy: DeployFunction = async hre => {
 
   const result = await deploy("StakingVaultKey", {
     from: deployer,
-    args: ["Staking Vault Key", "SVK", ""],
+    args: ["Staking Vault Key", "SVK"],
   });
 
   if (result.newlyDeployed) {
