@@ -135,9 +135,10 @@ contract FlokiStakingPool is ReentrancyGuard, IStakingPool {
         }
 
         uint256 howLongSinceLastTime = _atTimestamp < updatedAt ? 0 : _atTimestamp - updatedAt;
-        // console.log("howLongSinceLastTime", howLongSinceLastTime);
-        // console.log("rewardRatePerSec", rewardRatePerSec);
-        // console.log("totalWeightedStake", totalWeightedStake);
+        console.log("howLongSinceLastTime", howLongSinceLastTime);
+        console.log("rewardRatePerSec", rewardRatePerSec);
+        console.log("totalWeightedStake", totalWeightedStake);
+        console.log("previousRewardAccumulated", previousRewardAccumulated);
         return previousRewardAccumulated + ((rewardRatePerSec * howLongSinceLastTime * 1e18) / totalWeightedStake);
     }
 
@@ -163,12 +164,12 @@ contract FlokiStakingPool is ReentrancyGuard, IStakingPool {
 
     function stake(
         uint256 _amount,
-        uint256 _unstakeTimestamp,
+        uint256 _unstakeDuration,
         bool _mintKey
     ) external {
+        uint256 _unstakeTimestamp = block.timestamp + _unstakeDuration;
         require(_amount > 0, "FlokiStakingPool::stake: amount = 0");
         require(_unstakeTimestamp <= endsAt, "FlokiStakingPool::stake: upToTimestamp > endsAt");
-        require(_unstakeTimestamp > block.timestamp, "FlokiStakingPool::stake: upToTimestamp <= block.timestamp");
         StakingVault vault = new StakingVault(
             address(stakingToken),
             address(vaultKeyContract),
@@ -237,12 +238,14 @@ contract FlokiStakingPool is ReentrancyGuard, IStakingPool {
         }
     }
 
-    function updateDuration(address _vault, uint256 _newUnstakeTimestamp)
+    function updateDuration(address _vault, uint256 _newUnstakeDuration)
         external
         onlyBeneficiary(_vault)
         updateReward(_vault)
     {
         uint256 oldUnstakeTimestamp = StakingVault(_vault).unstakeTimestamp();
+        uint256 _newUnstakeTimestamp = oldUnstakeTimestamp + _newUnstakeDuration;
+        require(_newUnstakeTimestamp <= endsAt, "FlokiStakingPool::stake: upToTimestamp > endsAt");
         StakingVault(_vault).updateDuration(_newUnstakeTimestamp);
         emit VaultDurationUpdated(_vault, oldUnstakeTimestamp, _newUnstakeTimestamp);
     }
