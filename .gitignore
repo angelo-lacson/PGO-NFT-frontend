@@ -36,3 +36,4 @@ src/types/factories/*
 
 # commands
 .commands
+**/deployments
