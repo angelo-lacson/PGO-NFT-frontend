@@ -7,7 +7,7 @@ const deploy: DeployFunction = async hre => {
 
   const result = await deploy("PenaltyFee", {
     from: deployer,
-    args: ["1000"],
+    args: ["100"],
   });
 
   if (result.newlyDeployed) {
