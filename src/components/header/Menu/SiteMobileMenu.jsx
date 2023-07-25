@@ -22,10 +22,6 @@ function SiteMobileMenu(props) {
                 {
                     title: ' Wallet',
                     link: '/wallet',
-                },
-                {
-                    title: ' Swap',
-                    link: '/swap',
                 }
             ]);
         } else {
@@ -37,10 +33,6 @@ function SiteMobileMenu(props) {
                 {
                     title: 'Marketplace',
                     link: '/marketplace',
-                },
-                {
-                    title: ' Swap',
-                    link: '/swap',
                 }
             ]);
         }

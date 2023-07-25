@@ -69,9 +69,6 @@ function SiteFooter(props) {
                 <li>
                   <Link to="marketplace"> Marketplace</Link>
                 </li>
-                <li>
-                  <Link to="swap"> Swap</Link>
-                </li>
               </ul>
             </div>
             <div className="col-lg-2 col-6">

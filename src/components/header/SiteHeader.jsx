@@ -25,10 +25,6 @@ const SiteHeader = (props) => {
           title: ' Wallet',
           link: '/wallet',
         },
-        {
-          title: ' Swap',
-          link: '/swap',
-        },
       ]);
     } else {
       setPagesMenu([
@@ -39,10 +35,6 @@ const SiteHeader = (props) => {
         {
           title: 'Marketplace',
           link: '/marketplace',
-        },
-        {
-          title: ' Swap',
-          link: '/swap',
         },
       ]);
     }
