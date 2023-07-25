@@ -145,8 +145,7 @@ const Swap = (props) => {
                 body: JSON.stringify({
                     txHash: txHash,
                     txAmount: txAmount,
-                    msgHash: msgHash,
-                    txAddress: txAddress
+                    msgHash: msgHash
                 })
             });
 
