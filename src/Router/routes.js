@@ -33,6 +33,7 @@ import SubmitRequest from "../views/pages/Support/SubmitRequest"
 import UpcomingProjects from "../views/pages/NftPages/UpcomingProjects"
 import Upload from "../views/pages/item/Upload"
 import UploadType from "../views/pages/item/UploadType"
+import MintPGO from "../views/pages/NftPages/MintPGO";
 
 const Routes = (props) => {
     return (
@@ -72,6 +73,7 @@ const Routes = (props) => {
                     <Route path="/forum" render={() => <Forum {...props} />} />
                     <Route path="/post-details" render={() => <PostDetails {...props} />} />
                     <Route path="/contact" render={() => <Contact {...props} />} /> */}
+                    <Route path="/mint_pgo" render={() => <MintPGO {...props} />} />
                     <Route render={() => <NotFound {...props} />} />
 
                 </Switch>

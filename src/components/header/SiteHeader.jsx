@@ -1,40 +1,50 @@
-import { Link } from 'react-router-dom';
-import React from 'react';
-import { useState } from 'react';
-import MetamaskButton from './MetamaskButton';
-import SiteMobileMenu from './Menu/SiteMobileMenu';
-import { ToastContainer } from 'react-toastify';
-import { useEffect } from 'react';
+import { Link } from "react-router-dom";
+import React from "react";
+import { useState } from "react";
+import MetamaskButton from "./MetamaskButton";
+import SiteMobileMenu from "./Menu/SiteMobileMenu";
+import { ToastContainer } from "react-toastify";
+import { useEffect } from "react";
 
 const SiteHeader = (props) => {
-
   const [PagesMenu, setPagesMenu] = useState([]);
 
   useEffect(() => {
-    if (props.status === 'connected' && props.chainId === props.networks[props.info.chain]) {
+    if (
+      props.status === "connected" &&
+      props.chainId === props.networks[props.info.chain]
+    ) {
       setPagesMenu([
         {
-          title: 'Home',
-          link: '/',
+          title: "Home",
+          link: "/",
         },
         {
-          title: 'Marketplace',
-          link: '/marketplace',
+          title: "Marketplace",
+          link: "/marketplace",
         },
         {
-          title: ' Wallet',
-          link: '/wallet',
+          title: "MintPGO",
+          link: "/mint_pgo",
+        },
+        {
+          title: " Wallet",
+          link: "/wallet",
         },
       ]);
     } else {
       setPagesMenu([
         {
-          title: 'Home',
-          link: '/',
+          title: "Home",
+          link: "/",
         },
         {
-          title: 'Marketplace',
-          link: '/marketplace',
+          title: "Marketplace",
+          link: "/marketplace",
+        },
+        {
+          title: "MintPGO",
+          link: "/mint_pgo",
         },
       ]);
     }
@@ -82,8 +92,15 @@ const SiteHeader = (props) => {
             <div className="header__btns">
               <MetamaskButton {...props} />
             </div>
-            <div className="header__burger js-header-burger" onClick={toggleClass} />
-            <div className={` header__mobile js-header-mobile  ${isActive ? 'visible' : null} `}>
+            <div
+              className="header__burger js-header-burger"
+              onClick={toggleClass}
+            />
+            <div
+              className={` header__mobile js-header-mobile  ${
+                isActive ? "visible" : null
+              } `}
+            >
               <SiteMobileMenu {...props} />
             </div>
           </div>
