@@ -1,6 +1,6 @@
 {
-  "address": "0x58791cf8d0d644411909724768eced84766c0e8d",
-  "token": "0x4b858e0566020e190cce6539bb5ecc08fa0b7fa2",
+  "address": "0x30BfcD23BdFFe9996bdE2Db762Ee7Cb7DC01aA36",
+  "token": "0xb7109e977c7789e5405079fe89f84d867beab850",
   "symbol": "PGO",
   "decimal": 18,
   "contractName": "PengolinMint",
