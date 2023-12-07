@@ -66,33 +66,40 @@ const MintPGO = (props) => {
 
   const mint = () => {
     const { ethereum } = window;
-    if (ethereum && props.account) {
-      const provider = new ethers.providers.Web3Provider(ethereum);
-      const signer = provider.getSigner();
-      const mintContract = new ethers.Contract(
-        pengolinMintContract.address,
-        pengolinMintContract.abi,
-        signer
-      );
-      const amountValue = ethers.utils.parseUnits(amount.toString(), 18);
-      setLoading(true);
-      mintContract
-        .mint(amountValue, {
-          value: ethers.utils.parseEther((pgoPrice * 1e-18 * amount).toString()),
-        })
-        .then((res) => {
-          setAmount('');
-          toast.success(
-            <div>
-              <span>{`You minted ${amount} PGO successfully!`}</span>
-            </div>,
-            { position: toast.POSITION.TOP_RIGHT }
-          );
-        })
-        .catch(fetchError)
-        .finally(() => {
-          setLoading(false);
-        });
+    try {
+      if (ethereum && props.account) {
+        const provider = new ethers.providers.Web3Provider(ethereum);
+        const signer = provider.getSigner();
+        const mintContract = new ethers.Contract(
+          pengolinMintContract.address,
+          pengolinMintContract.abi,
+          signer
+        );
+        const amountValue = ethers.utils.parseEther(amount.toString(), 18);
+        setLoading(true);
+        mintContract
+          .mint(amountValue, {
+            value: ethers.utils.parseEther(
+              (pgoPrice * 1e-18 * amount).toString()
+            ),
+          })
+          .then((res) => {
+            setAmount("");
+            toast.success(
+              <div>
+                <span>{`You minted ${amount} PGO successfully!`}</span>
+              </div>,
+              { position: toast.POSITION.TOP_RIGHT }
+            );
+          })
+          .catch(fetchError)
+          .finally(() => {
+            setLoading(false);
+          });
+      }
+    } catch (error) {
+      fetchError(error);
+      setLoading(false);
     }
   };
 
@@ -129,7 +136,6 @@ const MintPGO = (props) => {
       { position: toast.POSITION.TOP_RIGHT }
     );
   };
-
 
   const isMintAvailable = () => {
     return (

@@ -78,7 +78,6 @@ function App() {
   }
 
   async function switchToBscTestnet() {
-    console.log('================');
     try {
       // Define the BSC Testnet configuration
       const bscTestnetConfig = {
